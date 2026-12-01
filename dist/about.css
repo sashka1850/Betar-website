@@ -16,7 +16,6 @@
 .about .benefit-icon{width:28px;height:28px;margin-bottom:6px;display:block;fill:none;stroke:#e76600;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .about-controls{position:absolute;z-index:2;left:4vw;bottom:clamp(20px,5vh,56px);display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .about-controls button{cursor:pointer;border-radius:7px;padding:11px 14px;border:1px solid #aabbd2;color:#10254b;background:#fffffff0}
-.about-controls .primary{border:0;border-radius:7px;background:#f16a00;color:white;font-weight:700;padding:13px 18px;cursor:pointer}
 .about-controls nav{display:flex;align-items:center;gap:4px}
 .about-controls .step,.about-controls .carousel-arrow{display:grid;place-items:center;padding:0;touch-action:manipulation}
 .about-controls .step{width:21px;height:28px;background:none;border:0}
