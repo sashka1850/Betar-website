@@ -1,7 +1,8 @@
 .landing { scroll-snap-type:y mandatory; scroll-behavior:smooth; scroll-padding-block-start:var(--masthead-height); }
 .landing .masthead { position:sticky; top:0; }
 .landing .page { min-height:calc(100vh - var(--masthead-height)); min-height:calc(100svh - var(--masthead-height)); grid-template-rows:minmax(0,1fr) auto; }
-.landing .page, .about, 
+.landing :is(.page,.about,.company){scroll-snap-align:start;scroll-snap-stop:always}
+
 .company{min-height:calc(100svh - var(--masthead-height));background:linear-gradient(115deg,#f9fbfe,#eaf2fb);display:grid;align-items:center}
 .company-inner,.site-footer-inner{width:min(100%,1360px);margin-inline:auto;padding-inline:clamp(20px,6vw,82px)}
 .company-inner{padding-block:clamp(32px,4vw,60px)}
