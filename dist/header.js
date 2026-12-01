@@ -90,7 +90,51 @@ function initHeaderNavigation(){
   },{passive:true});
 }
 
-export function initHeader({getSelection=()=> "overview",getItem=()=>"",onEscape=()=>{}}={}){
+function initContactEmail(){
+  const link=document.querySelector("[data-contact-email]");
+  const address=link.getAttribute("href").slice("mailto:".length);
+  const feedback=document.querySelector(".email-feedback");
+  const status=feedback.querySelector('[role="status"]');
+  const copy=feedback.querySelector(".email-copy");
+  let fallbackTimer, feedbackTimer;
+
+  async function copyAddress(){
+    clearTimeout(feedbackTimer);
+    feedback.hidden=false;
+    try{
+      await navigator.clipboard.writeText(address);
+      status.textContent="Адрес эл. почты скопирован";
+      copy.hidden=true;
+      feedbackTimer=setTimeout(()=>{feedback.hidden=true},3500);
+    }catch{
+      status.textContent=address;
+      copy.hidden=false;
+    }
+  }
+
+  function cancelFallback(){
+    clearTimeout(fallbackTimer);
+  }
+
+  link.addEventListener("click",event=>{
+    if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+    cancelFallback();
+    clearTimeout(feedbackTimer);
+    feedback.hidden=true;
+    // A mailto handoff has no browser result. Try copying if the tab retains focus.
+    fallbackTimer=setTimeout(()=>{
+      if(!document.hidden&&document.hasFocus())copyAddress();
+    },900);
+  });
+  window.addEventListener("blur",cancelFallback);
+  window.addEventListener("pagehide",cancelFallback);
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden)cancelFallback();
+  });
+  copy.addEventListener("click",copyAddress);
+}
+
+export function initHeader({onEscape=()=>{}}={}){
   initHeaderNavigation();
   const menus=[...document.querySelectorAll("[data-menu]")].map(b=>[b,document.getElementById(b.dataset.menu)]);
   function closeMenus(){
@@ -105,30 +149,9 @@ export function initHeader({getSelection=()=> "overview",getItem=()=>"",onEscape
   document.addEventListener("click",e=>{
     if(e.target.closest(".mobile-pop a")||!menus.some(([b,m])=>b.contains(e.target)||m.contains(e.target)))closeMenus();
   });
-  const quote=document.querySelector("#quote");
-  const draft=document.querySelector("#draft"),status=document.querySelector("#status");
-  const drafts=new Map();
-  for(const button of document.querySelectorAll("[data-quote]")){
-    button.addEventListener("click",()=>{
-      closeMenus();
-      const item=getItem() || "приборы учёта БЕТАР";
-      draft.value=drafts.get(getSelection())??`Добрый день! Прошу подготовить коммерческое предложение на ${item}.\n\nКоличество: \nГород поставки: \nЖелаемый срок: `;
-      status.textContent="";quote.showModal();
-    });
-  }
-  draft.addEventListener("input",()=>{drafts.set(getSelection(),draft.value);status.textContent=""});
-  document.querySelector("#copy-draft").addEventListener("click",async()=>{
-    try{await navigator.clipboard.writeText(draft.value);status.textContent="Текст запроса скопирован."}
-    catch{draft.select();status.textContent="Текст выделен. Используйте команду «Копировать»."}
-  });
-  quote.querySelector("[data-close]").addEventListener("click",()=>quote.close());
-  quote.addEventListener("click",e=>{
-    if(e.target!==quote)return;
-    const r=quote.getBoundingClientRect();
-    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)quote.close();
-  });
+  initContactEmail();
   document.addEventListener("keydown",e=>{
-    if(e.key!=="Escape"||quote.open)return;
+    if(e.key!=="Escape"||document.querySelector("dialog[open]"))return;
     const open=menus.find(([,m])=>!m.hidden);
     if(open){closeMenus();open[0].focus({preventScroll:true})}else onEscape();
   });

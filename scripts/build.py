@@ -14,7 +14,7 @@ def render_block(page, name, content):
 for filename in ("index.html", "catalog.html"):
     path = ROOT / "dist" / filename
     page = path.read_text(encoding="utf-8")
-    for name in ("header", "header-icons", "header-dialogs", "price-dialog"):
+    for name in ("favicon", "header", "header-icons", "price-dialog", "footer"):
         content = (ROOT / "templates" / f"{name}.html").read_text(encoding="utf-8")
         content = content.replace("{{home}}", "" if filename == "index.html" else "./index.html")
         page = render_block(page, name, content)

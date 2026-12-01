@@ -1,4 +1,8 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ассортимент счётчиков · БЕТАР</title><link rel="stylesheet" href="./studio.css?v=hover-1"><script type="module" src="./catalog.js"></script><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ассортимент счётчиков · БЕТАР</title>
+<!-- shared:favicon -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23082752'/%3E%3Ctext x='8' y='30' font-size='29' font-weight='bold' font-family='Arial' fill='white'%3EБ%3C/text%3E%3C/svg%3E">
+<!-- /shared:favicon -->
+<link rel="stylesheet" href="./studio.css?v=mail-1"><script type="module" src="./catalog.js?v=mail-1"></script><style>
 *{box-sizing:border-box}body{margin:0;color:#102b50;font:16px/1.5 Arial,sans-serif;background:#fafbfc}main{max-width:1200px;margin:auto;padding:20px clamp(18px,5vw,72px)}main a{color:#164c87;text-underline-offset:4px}h1{font-size:clamp(42px,7vw,92px);letter-spacing:-.055em;line-height:1.02;margin:36px 0}section{margin:var(--catalog-section-gap) 0}main h2{font-size:clamp(34px,5vw,62px);letter-spacing:-.05em;line-height:1.1;border-bottom:3px solid #ed750a;padding-bottom:16px;margin:0}h3{font-size:22px;margin:30px 0 4px}article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,.8fr);gap:24px;padding:20px 0;border-bottom:1px solid #cdd6df}article h4,article p{margin:0}article h4{font-size:19px}article a{display:block;margin-bottom:6px}main h2,main h3{scroll-margin-top:calc(var(--masthead-height) + var(--catalog-nav-height) + 16px)}main{padding-bottom:30vh}@media(max-width:720px){article{grid-template-columns:1fr;gap:8px}}
 
 .catalog-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 18px;border-bottom:3px solid #ed750a;padding-bottom:16px}
@@ -48,7 +52,7 @@ main > section:last-child{min-height:calc(70vh - var(--masthead-height) - var(--
   </nav>
   <div class="header-actions">
     <div class="phone"><svg aria-hidden="true"><use href="#phone"/></svg><span><a href="tel:+79656074034">+7 (965) 607-40-34</a><a href="tel:+79600317134">+7 (960) 031-71-34</a></span></div>
-    <button class="header-quote" data-quote><svg aria-hidden="true"><use href="#mail"/></svg>Написать нам</button>
+    <a class="header-quote" data-contact-email href="mailto:fluram@yandex.ru"><svg aria-hidden="true"><use href="#mail"/></svg>Написать нам</a>
     <button class="burger" data-menu="mobile-list" aria-controls="mobile-list" aria-expanded="false" aria-label="Меню"><svg aria-hidden="true"><use href="#menu"/></svg></button>
   </div>
   <nav class="popover mobile-pop" id="mobile-list" aria-label="Навигация" hidden>
@@ -59,6 +63,10 @@ main > section:last-child{min-height:calc(70vh - var(--masthead-height) - var(--
     <a href="tel:+79656074034">+7 (965) 607-40-34</a>
     <a href="tel:+79600317134">+7 (960) 031-71-34</a>
   </nav>
+  <div class="popover email-feedback" hidden>
+    <p role="status"></p>
+    <button type="button" class="email-copy" hidden>Скопировать адрес</button>
+  </div>
 </header>
 <!-- /shared:header -->
 <main><h1>Ассортимент</h1><nav class="catalog-nav" aria-label="Разделы каталога"></nav><section aria-labelledby="gas"><div class="catalog-heading"><h2 id="gas">Газ</h2><button type="button" class="primary" data-price-open>Получить прайс <svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
@@ -88,6 +96,23 @@ main > section:last-child{min-height:calc(70vh - var(--masthead-height) - var(--
 <article><div class="catalog-item"><span class="catalog-thumb"><img src="./assets/electric.webp" alt="" width="64" height="56" loading="lazy"></span><h4>ЭСО-211</h4></div><p>Активная энергия, однофазная двухпроводная сеть 50 Гц. Многотарифный учёт и проводной RS-485.</p><div><button type="button" class="catalog-details-trigger" data-catalog-details aria-haspopup="dialog">Характеристики производителя</button></div></article>
 <article><div class="catalog-item"><span class="catalog-thumb"><img src="./assets/electric.webp" alt="" width="64" height="56" loading="lazy"></span><h4>МУР 1001.5 SmartOn EE1</h4></div><p>230 В, 50 Гц, 4 тарифа. Ток 5/60 или 10/100 А. Сменные модули связи, включая RS-485, GSM, LoRa и Wi-Fi.</p><div><button type="button" class="catalog-details-trigger" data-catalog-details aria-haspopup="dialog">Характеристики производителя</button></div></article>
 </section></main>
+<!-- shared:footer -->
+<footer class="site-footer">
+ <div class="site-footer-inner">
+  <div class="company-details">
+   <h2>ООО «БЕТАР-ПЕНЗА»</h2>
+   <dl><div><dt>ИНН</dt><dd>1652019447</dd></div><div><dt>КПП</dt><dd>165201001</dd></div></dl>
+  </div>
+  <address>
+   <a href="tel:+79656074034">+7 (965) 607-40-34</a>
+   <a href="tel:+79600317134">+7 (960) 031-71-34</a>
+   <a href="mailto:fluram@yandex.ru">fluram@yandex.ru</a>
+   <a href="mailto:betarpenza@mail.ru">betarpenza@mail.ru</a>
+  </address>
+ </div>
+</footer>
+<!-- /shared:footer -->
+
 <dialog id="catalog-details" aria-labelledby="catalog-details-title" aria-describedby="catalog-details-description">
   <div class="dialog-heading">
     <h2 id="catalog-details-title"></h2>
@@ -95,9 +120,6 @@ main > section:last-child{min-height:calc(70vh - var(--masthead-height) - var(--
   </div>
   <p id="catalog-details-description"></p>
 </dialog>
-<!-- shared:header-dialogs -->
-<dialog id="quote" aria-labelledby="quote-heading"><div class="dialog-heading"><h2 id="quote-heading">Запрос на опт</h2><button data-close aria-label="Закрыть"><svg><use href="#close"/></svg></button></div><p>Подготовьте текст запроса для отдела продаж.</p><label for="draft">Текст запроса</label><textarea id="draft" rows="5"></textarea><button class="primary" id="copy-draft">Скопировать запрос</button><p id="status" role="status"></p></dialog>
-<!-- /shared:header-dialogs -->
 <!-- shared:price-dialog -->
 <dialog id="price-dialog" aria-labelledby="price-title">
   <div class="dialog-heading"><h2 id="price-title">Получить оптовый прайс</h2><button type="button" id="price-close" aria-label="Закрыть">×</button></div>

@@ -5,12 +5,14 @@
   <meta name="theme-color" content="#ffffff">
   <title>Счётчики БЕТАР оптом</title>
   <meta name="description" content="Бытовые и промышленные счётчики воды, газа и электроэнергии БЕТАР для организаций.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23082752'/%3E%3Ctext x='8' y='30' font-size='29' font-weight='bold' font-family='Arial' fill='white'%3EБ%3C/text%3E%3C/svg%3E">
+<!-- shared:favicon -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23082752'/%3E%3Ctext x='8' y='30' font-size='29' font-weight='bold' font-family='Arial' fill='white'%3EБ%3C/text%3E%3C/svg%3E">
+<!-- /shared:favicon -->
   <link rel="preload" as="image" href="./assets/studio.webp">
-  <link rel="stylesheet" href="./studio.css?v=hover-1">
+  <link rel="stylesheet" href="./studio.css?v=mail-1">
   <link rel="stylesheet" href="./landing.css?v=3">
   <link rel="stylesheet" href="./about.css">
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=mail-1"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -39,7 +41,7 @@
   </nav>
   <div class="header-actions">
     <div class="phone"><svg aria-hidden="true"><use href="#phone"/></svg><span><a href="tel:+79656074034">+7 (965) 607-40-34</a><a href="tel:+79600317134">+7 (960) 031-71-34</a></span></div>
-    <button class="header-quote" data-quote><svg aria-hidden="true"><use href="#mail"/></svg>Написать нам</button>
+    <a class="header-quote" data-contact-email href="mailto:fluram@yandex.ru"><svg aria-hidden="true"><use href="#mail"/></svg>Написать нам</a>
     <button class="burger" data-menu="mobile-list" aria-controls="mobile-list" aria-expanded="false" aria-label="Меню"><svg aria-hidden="true"><use href="#menu"/></svg></button>
   </div>
   <nav class="popover mobile-pop" id="mobile-list" aria-label="Навигация" hidden>
@@ -50,6 +52,10 @@
     <a href="tel:+79656074034">+7 (965) 607-40-34</a>
     <a href="tel:+79600317134">+7 (960) 031-71-34</a>
   </nav>
+  <div class="popover email-feedback" hidden>
+    <p role="status"></p>
+    <button type="button" class="email-copy" hidden>Скопировать адрес</button>
+  </div>
 </header>
 <!-- /shared:header -->
 <main>
@@ -169,6 +175,7 @@
  </div>
 </section>
 </main>
+<!-- shared:footer -->
 <footer class="site-footer">
  <div class="site-footer-inner">
   <div class="company-details">
@@ -178,9 +185,12 @@
   <address>
    <a href="tel:+79656074034">+7 (965) 607-40-34</a>
    <a href="tel:+79600317134">+7 (960) 031-71-34</a>
+   <a href="mailto:fluram@yandex.ru">fluram@yandex.ru</a>
+   <a href="mailto:betarpenza@mail.ru">betarpenza@mail.ru</a>
   </address>
  </div>
 </footer>
+<!-- /shared:footer -->
 <!-- shared:price-dialog -->
 <dialog id="price-dialog" aria-labelledby="price-title">
   <div class="dialog-heading"><h2 id="price-title">Получить оптовый прайс</h2><button type="button" id="price-close" aria-label="Закрыть">×</button></div>
@@ -215,9 +225,6 @@
   <button class="primary" id="price-done" type="button" hidden>Закрыть</button>
 </dialog>
 <!-- /shared:price-dialog -->
-<!-- shared:header-dialogs -->
-<dialog id="quote" aria-labelledby="quote-heading"><div class="dialog-heading"><h2 id="quote-heading">Запрос на опт</h2><button data-close aria-label="Закрыть"><svg><use href="#close"/></svg></button></div><p>Подготовьте текст запроса для отдела продаж.</p><label for="draft">Текст запроса</label><textarea id="draft" rows="5"></textarea><button class="primary" id="copy-draft">Скопировать запрос</button><p id="status" role="status"></p></dialog>
-<!-- /shared:header-dialogs -->
 <script>window.addEventListener('DOMContentLoaded',()=>{if(new URLSearchParams(location.search).get('category')==='water')document.querySelector('.category[data-type="water"]').click()})</script></body>
 </html>
 

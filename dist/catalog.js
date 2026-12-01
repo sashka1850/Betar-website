@@ -1,4 +1,4 @@
-import {initHeader} from "./header.js";
+import {initHeader} from "./header.js?v=mail-1";
 import "./price.js";
 
 initHeader();
