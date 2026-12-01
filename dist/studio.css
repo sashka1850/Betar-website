@@ -18,7 +18,7 @@ svg:not(.symbols){display:block;flex:none;width:1.3em;height:1.3em;fill:none;str
 .desktop-nav{gap:clamp(16px,2.35vw,48px);white-space:nowrap}
 .navlink,.phone strong,.header-quote{font-size:clamp(13px,1.05vw,20px);font-weight:650;letter-spacing:-.03em}
 .navlink{gap:5px;min-height:44px}
-.navlink:hover,.back:hover{color:#2353aa}
+.navlink:hover{color:#2353aa}
 .navlink .small{width:12px;height:12px;transition:transform .2s}
 [aria-expanded="true"] .small{transform:rotate(180deg)}
 .catalog{position:relative}
@@ -58,16 +58,15 @@ svg:not(.symbols){display:block;flex:none;width:1.3em;height:1.3em;fill:none;str
 .primary{justify-content:center;gap:clamp(9px,1vw,19px);min-height:clamp(48px,4.1vw,84px);padding:0 clamp(20px,2.1vw,42px);border-radius:clamp(6px,.55vw,11px);background:var(--orange);color:white;font-weight:650;font-size:clamp(17px,1.64vw,34px);letter-spacing:-.035em;line-height:1.15}
 .primary:hover{background:#dc5f00}
 .primary svg{width:1.08em;height:1.08em}
-.back{font-size:clamp(14px,1vw,18px);min-height:40px;color:#263650}
 .categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.15vw;padding:1.45vw 2.4vw 1vw;border-top:1px solid #f3f4f7;background:#fafafd}
 .category{min-width:0;gap:clamp(9px,1vw,20px);height:clamp(61px,4.65vw,98px);padding:0 clamp(15px,2.15vw,43px);border:1px solid #c9cbd6;border-radius:clamp(11px,.95vw,19px);background:linear-gradient(120deg,#fff,#f9f9fc);font-size:clamp(19px,1.76vw,37px);font-weight:620;letter-spacing:-.035em;transition:background .2s,color .2s,border-color .2s}
 .category-price{min-width:0;min-height:0;padding:8px 12px;text-align:center;font-size:clamp(16px,1.58vw,31px)}
 @media(max-width:960px){.categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .category .category-icon{width:1.17em;height:1.32em;stroke-width:2.25}
 .category .end{margin-left:auto;width:.95em;height:.95em;transition:transform .22s}
-@media(hover:hover){.category:hover{background:#edf0f7;border-color:#a1aac1}.category:hover .end{transform:translateX(3px)}}
+@media(hover:hover){.category:hover{background:#edf0f7;border-color:#a1aac1}.category[aria-pressed="false"]:hover .end{transform:translateX(3px)}}
 .category[aria-pressed="true"]{color:#fff;background:#0c2048;border-color:#0c2048}
-.category[aria-pressed="true"] .end{transform:rotate(-90deg)}
+.category .end g{transform-origin:14px 12px}
 dialog{width:min(450px,calc(100% - 32px));color:#101536;background:#fff;border:1px solid #dfe2ea;border-radius:17px;padding:26px;box-shadow:0 25px 74px #0c1a333b}
 dialog::backdrop{background:#0e183a65;backdrop-filter:blur(4px)}
 .dialog-heading{justify-content:space-between;gap:10px}
@@ -86,11 +85,11 @@ dialog .primary{margin-top:15px;min-height:44px;font-size:16px;padding:0 17px;bo
  .copy-zone{order:0;position:relative;top:auto;left:auto;width:100%;min-height:330px;flex:1 0 auto;display:flex;align-items:center;padding:clamp(20px,3.5svh,54px) 6vw 15px}
  #title,.hero.selected #title{font-size:clamp(35px,8.9vw,62px);line-height:1.03}
  #description,.hero.selected #description{max-width:540px;font-size:clamp(17px,4.45vw,23px);line-height:1.32;margin-top:14px}
- .actions{gap:10px;margin-top:21px}.primary{min-height:47px;padding:0 18px;font-size:16px;gap:11px}.back{min-height:32px;font-size:13px}
+ .actions{gap:10px;margin-top:21px}.primary{min-height:47px;padding:0 18px;font-size:16px;gap:11px}
  .scene{position:relative;inset:auto;order:1;flex:0 0 auto;width:100%;height:clamp(200px,60vw,408px);mask-image:linear-gradient(to bottom,transparent,black 12%)}
  .categories{gap:6px;align-items:stretch;padding:11px 10px max(12px,env(safe-area-inset-bottom))}
  .category{height:auto;min-height:61px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 2px;text-align:center;font-size:clamp(12px,3.1vw,17px);line-height:1.12;letter-spacing:-.024em;border-radius:10px}
- .category .category-icon{width:18px;height:23px;stroke-width:2}.category .end{display:none}
+ .category .category-icon{width:18px;height:23px;stroke-width:2}.category{position:relative}.category .end{position:absolute;top:12px;right:9px;width:16px;height:16px}
 }
 @media(max-width:370px){.brand span{display:none}.copy-zone{min-height:358px}}
 @media(min-width:741px) and (max-height:580px){.hero{min-height:max(294px,29vw)}:root{--masthead-height:56px}.categories{padding-top:10px;padding-bottom:10px}.category{height:54px}}

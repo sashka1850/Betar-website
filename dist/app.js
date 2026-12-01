@@ -32,10 +32,51 @@ const hero=document.querySelector(".hero");
 const copy=document.querySelector("#copy");
 const title=document.querySelector("#title");
 const description=document.querySelector("#description");
-const back=document.querySelector("#back");
 const categories=[...document.querySelectorAll(".category")];
 const reduce=matchMedia("(prefers-reduced-motion:reduce)");
 let selected="overview",copyTimer=0,copyFrame=0;
+
+const iconDuration=560;
+const categoryIcons=new Map(categories.map(button=>{
+  const glyph=button.querySelector(".end g");
+  const [shaft,tip]=glyph.querySelectorAll("path");
+  const timing={duration:iconDuration,fill:"both"};
+  const morph=(path,plus)=>path.animate([
+    {d:`path("${path.getAttribute("d")}")`,easing:"ease-in-out"},
+    {d:`path("${plus}")`,offset:.57},
+    {d:`path("${plus}")`}
+  ],timing);
+  const animations=[
+    morph(shaft,"M 5 12 L 23 12"),
+    morph(tip,"M 14 3 L 14 12 L 14 21"),
+    glyph.animate([
+      {transform:"rotate(0deg)"},
+      {transform:"rotate(0deg)",offset:.66,easing:"ease-in-out"},
+      {transform:"rotate(45deg)"}
+    ],timing)
+  ];
+  for(const animation of animations){
+    animation.pause();
+    animation.currentTime=0;
+  }
+  return [button,animations];
+}));
+
+function setCategoryPressed(button,pressed){
+  const value=String(pressed);
+  if(button.getAttribute("aria-pressed")===value)return;
+  button.setAttribute("aria-pressed",value);
+  const target=pressed?iconDuration:0;
+  for(const animation of categoryIcons.get(button)){
+    if(reduce.matches||animation.currentTime===target){
+      animation.pause();
+      animation.currentTime=target;
+    }else{
+      animation.updatePlaybackRate(pressed?1:-1);
+      animation.play();
+    }
+  }
+}
 
 function setLines(el,lines){
   const nodes=[];
@@ -49,13 +90,13 @@ function select(id){
   const rangeLink=document.querySelector("#range-link");
   rangeLink.hidden=id==="overview";
   rangeLink.href="./catalog.html#"+id;
-  for(const button of categories)button.setAttribute("aria-pressed",String(button.dataset.type===id));
+  for(const button of categories)setCategoryPressed(button,button.dataset.type===id);
   clearTimeout(copyTimer);cancelAnimationFrame(copyFrame);
   copy.classList.remove("entering");
   const swap=()=>{
     if(id!==selected)return;
     setLines(title,content[id].title);setLines(description,content[id].text);
-    hero.classList.toggle("selected",id!=="overview");back.hidden=id==="overview";
+    hero.classList.toggle("selected",id!=="overview");
     copy.classList.remove("leaving");
     if(reduce.matches)return;
     copy.classList.add("entering");void copy.offsetWidth;
@@ -68,13 +109,6 @@ for(const button of document.querySelectorAll("[data-type]")){
   button.addEventListener("click",()=>{
     const id=button.dataset.type;
     select(button.classList.contains("category")&&selected===id?"overview":id);
-  });
-}
-for(const button of document.querySelectorAll("[data-all]")){
-  button.addEventListener("click",e=>{
-    e.preventDefault();
-    if(button===back)categories.find(b=>b.dataset.type===selected)?.focus({preventScroll:true});
-    select("overview");
   });
 }
 categories.forEach((button,index)=>button.addEventListener("keydown",e=>{
