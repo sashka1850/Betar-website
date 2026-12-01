@@ -1,4 +1,4 @@
-:root {font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;color:#101536;background:#fafafd;color-scheme:light;--navy:#082752;--orange:#f16a00;--masthead-height:clamp(62px,4.34vw,90px)}
+:root {font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;color:#101536;background:#fafafd;color-scheme:light;--navy:#082752;--orange:#f16a00;--surface-shadow:0 2px 6px #10254b14;--lift-shadow:0 7px 16px #10254b26;--masthead-height:clamp(62px,4.34vw,90px)}
 *{box-sizing:border-box}
 body{margin:0;-webkit-font-smoothing:antialiased}
 button,textarea{font:inherit}
@@ -131,13 +131,18 @@ dialog .primary{margin-top:15px;min-height:44px;font-size:16px;padding:0 17px;bo
  .hero.selected .actions{margin-top:clamp(12px,1.25vw,28px)}
 }
 
+.primary,.category,.header-quote,.burger,.carousel-arrow,.catalog-nav,
+.company-metrics li,.company-benefits li,.about .benefits li{
+ box-shadow:var(--surface-shadow);
+}
+
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  :is(#about .benefits li,#about .about-controls .primary,#products .category,#products .primary,.catalog-heading [data-price-open]){
   transition:translate .2s ease,box-shadow .2s ease,background .2s ease,color .2s ease,border-color .2s ease;
  }
  :is(#about .benefits li,#about .about-controls .primary,#products .category,#products .primary,.catalog-heading [data-price-open]):hover{
   translate:0 -3px;
-  box-shadow:0 7px 16px #10254b26;
+  box-shadow:var(--lift-shadow);
  }
 }
 
@@ -168,3 +173,22 @@ dialog .primary{margin-top:15px;min-height:44px;font-size:16px;padding:0 17px;bo
 .email-status{position:absolute;right:0;top:calc(100% + 9px);display:none;width:max-content;max-width:min(280px,calc(100vw - 28px));margin:0;padding:10px 12px;border-radius:6px;background:var(--navy);color:#fff;font-size:13px}
 .email-status:not(:empty){display:block}
 @media(prefers-reduced-motion:reduce){.header-contact .header-quote,.email-flap,.email-dropdown,.email-panel{transition:none}}
+
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+
+ .landing .masthead,.catalog-page .masthead{view-transition-name:site-header}
+ .landing{--page-entry:-100%;--page-exit:100%}
+ .catalog-page{--page-entry:100%;--page-exit:-100%}
+
+ ::view-transition{overflow:clip}
+ ::view-transition-group(site-header){animation-duration:.36s;z-index:1}
+ ::view-transition-old(root),::view-transition-new(root){
+  mix-blend-mode:normal;
+  animation:.36s cubic-bezier(.25,.65,.3,1) both;
+ }
+ ::view-transition-old(root){animation-name:page-slide-out}
+ ::view-transition-new(root){animation-name:page-slide-in}
+ @keyframes page-slide-out{to{transform:translateX(var(--page-exit))}}
+ @keyframes page-slide-in{from{transform:translateX(var(--page-entry))}}
+}

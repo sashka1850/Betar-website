@@ -98,3 +98,44 @@ window.addEventListener("resize", () => {
 });
 
 updateCatalogNavigation();
+
+function animateCatalogRows(transition){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+
+  // Initial fragment navigation must settle before measuring the visible rows.
+  const navigation=performance.getEntriesByType("navigation")[0];
+  if(navigation?.type==="navigate"){
+    document.querySelector("main :target")?.scrollIntoView({behavior:"instant"});
+  }
+
+  const menuBottom=catalogNav.getBoundingClientRect().bottom;
+  const rows=[...document.querySelectorAll("main article")].filter(row=>{
+    const {top,bottom}=row.getBoundingClientRect();
+    return bottom>menuBottom&&top<innerHeight;
+  });
+  const animations=rows.map((row,index)=>row.animate([
+    {opacity:0,translate:"clamp(24px, 6vw, 88px) 0"},
+    {opacity:1,translate:"0 0"}
+  ],{
+    duration:420,
+    delay:index*75,
+    easing:"cubic-bezier(.22,.7,.25,1)",
+    fill:"backwards"
+  }));
+
+  if(!transition)return;
+  // Keep the rows at the start of their entrance while the page itself slides in.
+  for(const animation of animations){
+    animation.pause();
+    animation.currentTime=0;
+  }
+  transition.finished.catch(()=>{}).then(()=>{
+    for(const animation of animations)animation.play();
+  });
+}
+
+if("PageRevealEvent" in window){
+  window.addEventListener("pagereveal",event=>animateCatalogRows(event.viewTransition),{once:true});
+}else{
+  window.addEventListener("load",()=>animateCatalogRows(),{once:true});
+}
