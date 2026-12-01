@@ -65,3 +65,15 @@
 .about[data-motion] .draw,.about[data-motion] .appear,.about[data-motion] .truck,.about[data-motion] .speed,
 .about[data-motion] .calendar-page,.about[data-motion] .calendar-sheet{animation-play-state:running}
 @media(prefers-reduced-motion:reduce){.about .benefit-icon *{animation:none!important;stroke-dashoffset:0}}
+
+.about .quality-intro{margin:0 0 14px}
+.about .quality-gesture{animation:quality-nod 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.about .quality-hand{animation:quality-thumb 3s ease-in-out infinite}
+@keyframes quality-nod{0%,13%,100%{transform:translateY(0)}7%{transform:translateY(-3px)}}
+@keyframes quality-thumb{
+ 0%,13%,100%{d:path("M8 13 C10 12 11 11 12 11 C13 10 13 9 14 9 C16 8 18 9 18 10 L23 10 C25 10 26 12 24 14 C26 15 25 17 23 18 C24 20 23 21 21 22 C21 24 20 24 18 24 L8 24 Z")}
+ 30%,85%{d:path("M8 13 C10 12 11 10 12 7 C13 4 12 2 14 2 C17 2 18 5 17 10 L23 10 C25 10 26 12 24 14 C26 15 25 17 23 18 C24 20 23 21 21 22 C21 24 20 24 18 24 L8 24 Z")}
+}
+@media(max-width:520px){.about .benefits-title{font-size:clamp(28px,7vw,35px)}.about .quality-intro{font-size:16px}.about .benefits li{overflow-wrap:anywhere}}
+.about:not([data-motion]) .quality-gesture,.about:not([data-motion]) .quality-hand{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.about .quality-gesture,.about .quality-hand{animation:none}}
