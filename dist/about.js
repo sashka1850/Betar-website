@@ -5,7 +5,7 @@ const textureUrl="./assets/about-globe.webp";
 const section=document.querySelector('#about');
 const renderIcons=setupAboutIcons(section);
 const globe=document.querySelector('#globe'),routes=document.querySelector('#routes');
-const gl=globe.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false});
+const gl=globe.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});
 const ctx=routes.getContext('2d');
 const rad=Math.PI/180, lat=43*rad;
 const originalSlow=10, fastDuration=4, slowRate=.7;
@@ -62,14 +62,18 @@ function setup(){
  gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`
  precision highp float;
  uniform vec2 center;
- uniform float radius, longitude, pixelRatio;
+ uniform float radius, longitude, pixelRatio, edgeSoftness;
  uniform sampler2D surface;
  void main(){
   vec2 p=(gl_FragCoord.xy-center)/radius;
   float len=length(p);
   if(len>1.035)discard;
   vec3 glow=vec3(.76,.88,1.);
-  if(len>1.){gl_FragColor=vec4(glow,.27*(1.-smoothstep(1.,1.035,len)));return;}
+  if(len>1.){
+   float alpha=.27*(1.-edgeSoftness)*(1.-smoothstep(1.,1.035,len));
+   gl_FragColor=vec4(glow*alpha,alpha);
+   return;
+  }
   vec3 n=vec3(p,sqrt(max(0.,1.-dot(p,p))));
   const float latitude=.750491578;
   float y=n.y*cos(latitude)+n.z*sin(latitude);
@@ -81,14 +85,16 @@ function setup(){
   color=mix(color,vec3(.75,.85,.97),pow(1.-n.z,2.)*.50);
   float sheen=pow(max(0.,dot(n,normalize(vec3(-.55,.78,.4)))),25.);
   color+=vec3(.095,.11,.12)*sheen;
-  color=mix(color,vec3(.97,.99,1.),pow(1.-n.z,4.)*.78);
-  gl_FragColor=vec4(color,.96*(1.-smoothstep(1.-pixelRatio/radius,1.,len)));
+  color=mix(color,vec3(.97,.99,1.),pow(1.-n.z,4.)*mix(.78,.08,edgeSoftness));
+  float feather=mix(pixelRatio/radius,.055,edgeSoftness);
+  float alpha=.96*(1.-smoothstep(1.-feather,1.,len));
+  gl_FragColor=vec4(clamp(color,0.,1.)*alpha,alpha);
  }`));
  gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);
  const slot=name=>gl.getUniformLocation(program,name);
- const [center,size,yaw,ratio]=['center','radius','longitude','pixelRatio'].map(slot);
+ const [center,size,yaw,ratio,softness]=['center','radius','longitude','pixelRatio','edgeSoftness'].map(slot);
  const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
  const pos=gl.getAttribLocation(program,'pos');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
@@ -99,7 +105,7 @@ function setup(){
  if(anisotropy)gl.texParameterf(gl.TEXTURE_2D,anisotropy.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
  return {
   load(image){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);gl.generateMipmap(gl.TEXTURE_2D)},
-  draw(lon){gl.viewport(0,0,globe.width,globe.height);gl.uniform2f(center,cx*dpr,(height-cy)*dpr);gl.uniform1f(size,radius*dpr);gl.uniform1f(yaw,lon);gl.uniform1f(ratio,dpr);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+  draw(lon){gl.viewport(0,0,globe.width,globe.height);gl.uniform2f(center,cx*dpr,(height-cy)*dpr);gl.uniform1f(size,radius*dpr);gl.uniform1f(yaw,lon);gl.uniform1f(ratio,dpr);gl.uniform1f(softness,edgeSoftness());gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  };
 }
 function dot(p,r,alpha=1){
@@ -187,6 +193,10 @@ function render(){
   ctx.fillStyle='rgba(255,138,12,.19)';ctx.fill();dot(p,pulse);
  }
 }
+function edgeSoftness(){
+ // Ramp up blending as the upper edge enters the section.
+ return Math.max(0,Math.min(1,1+(cy-radius)/64));
+}
 function resize(){
  width=routes.clientWidth;height=routes.clientHeight;dpr=Math.min(devicePixelRatio,1.5);
  globe.width=Math.round(width*dpr);globe.height=Math.round(height*dpr);
@@ -236,15 +246,17 @@ function fallback(img){
   if(!Number.isFinite(nz))continue;
   const u=Math.atan2(nx,nz*Math.cos(lat)-ny*Math.sin(lat))/(2*Math.PI)+.5;
   const row=Math.floor((.5-Math.asin(ny*Math.cos(lat)+nz*Math.sin(lat))/Math.PI)*img.height);
-  lookup.push([4*(y*360+x),row*img.width,u,.19+.36*nz]);
+  lookup.push([4*(y*360+x),row*img.width,u,.19+.36*nz,Math.hypot(nx,ny)]);
  }
  const output=globe.getContext('2d');
  return {draw(lon){
   const shift=lon/(2*Math.PI);
-  for(const [i,row,u,light] of lookup){
+  const feather=.055*edgeSoftness();
+  for(const [i,row,u,light,len] of lookup){
    const f=u+shift-Math.floor(u+shift),a=(row+Math.floor(f*img.width))*4;
    for(let c=0;c<3;c++)frame.data[i+c]=tex[a+c]*(1-light)+250*light;
-   frame.data[i+3]=249;
+   const opacity=feather?Math.min(1,(1-len)/feather):1;
+   frame.data[i+3]=249*opacity*opacity*(3-2*opacity);
   }
   rctx.putImageData(frame,0,0);
   output.setTransform(dpr,0,0,dpr,0,0);output.clearRect(0,0,width,height);
