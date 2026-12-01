@@ -90,48 +90,64 @@ function initHeaderNavigation(){
   },{passive:true});
 }
 
-function initContactEmail(){
-  const link=document.querySelector("[data-contact-email]");
-  const address=link.getAttribute("href").slice("mailto:".length);
-  const feedback=document.querySelector(".email-feedback");
-  const status=feedback.querySelector('[role="status"]');
-  const copy=feedback.querySelector(".email-copy");
-  let fallbackTimer, feedbackTimer;
+function copyWithSelection(text){
+  const previousFocus=document.activeElement;
+  const field=document.createElement("textarea");
+  field.value=text;
+  field.readOnly=true;
+  Object.assign(field.style,{position:"fixed",top:"0",left:"0",opacity:"0",pointerEvents:"none"});
+  document.body.append(field);
+  try{
+    field.select();
+    field.setSelectionRange(0,text.length);
+    return document.execCommand("copy");
+  }finally{
+    field.remove();
+    previousFocus?.focus({preventScroll:true});
+  }
+}
 
-  async function copyAddress(){
-    clearTimeout(feedbackTimer);
-    feedback.hidden=false;
-    try{
-      await navigator.clipboard.writeText(address);
-      status.textContent="Адрес эл. почты скопирован";
-      copy.hidden=true;
-      feedbackTimer=setTimeout(()=>{feedback.hidden=true},3500);
-    }catch{
-      status.textContent=address;
-      copy.hidden=false;
+function initContactEmail(){
+  const contact=document.querySelector(".header-contact");
+  const trigger=contact.querySelector(".header-quote");
+  const dropdown=contact.querySelector(".email-dropdown");
+  const status=contact.querySelector(".email-status");
+  const address=contact.querySelector(".email-open").getAttribute("href").slice("mailto:".length);
+  let timer;
+
+  function setOpen(open){
+    trigger.setAttribute("aria-expanded",String(open));
+    dropdown.inert=!open;
+    if(!open){
+      clearTimeout(timer);
+      status.textContent="";
     }
   }
 
-  function cancelFallback(){
-    clearTimeout(fallbackTimer);
-  }
+  trigger.addEventListener("click",()=>setOpen(dropdown.inert));
+  document.addEventListener("click",event=>{
+    if(!dropdown.inert&&!contact.contains(event.target))setOpen(false);
+  });
+  contact.querySelector(".email-copy").addEventListener("click",async()=>{
+    clearTimeout(timer);
+    let copied=false;
+    try{
+      await navigator.clipboard.writeText(address);
+      copied=true;
+    }catch{
+      try{copied=copyWithSelection(address)}catch{}
+    }
+    if(dropdown.inert)return;
+    status.textContent=copied?"Адрес эл. почты скопирован":"Браузер заблокировал копирование.";
+    timer=setTimeout(()=>{status.textContent=""},3500);
+  });
 
-  link.addEventListener("click",event=>{
-    if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
-    cancelFallback();
-    clearTimeout(feedbackTimer);
-    feedback.hidden=true;
-    // A mailto handoff has no browser result. Try copying if the tab retains focus.
-    fallbackTimer=setTimeout(()=>{
-      if(!document.hidden&&document.hasFocus())copyAddress();
-    },900);
-  });
-  window.addEventListener("blur",cancelFallback);
-  window.addEventListener("pagehide",cancelFallback);
-  document.addEventListener("visibilitychange",()=>{
-    if(document.hidden)cancelFallback();
-  });
-  copy.addEventListener("click",copyAddress);
+  return ()=>{
+    if(dropdown.inert)return false;
+    setOpen(false);
+    trigger.focus({preventScroll:true});
+    return true;
+  };
 }
 
 export function initHeader({onEscape=()=>{}}={}){
@@ -149,9 +165,10 @@ export function initHeader({onEscape=()=>{}}={}){
   document.addEventListener("click",e=>{
     if(e.target.closest(".mobile-pop a")||!menus.some(([b,m])=>b.contains(e.target)||m.contains(e.target)))closeMenus();
   });
-  initContactEmail();
+  const closeContact=initContactEmail();
   document.addEventListener("keydown",e=>{
     if(e.key!=="Escape"||document.querySelector("dialog[open]"))return;
+    if(closeContact())return;
     const open=menus.find(([,m])=>!m.hidden);
     if(open){closeMenus();open[0].focus({preventScroll:true})}else onEscape();
   });

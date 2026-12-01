@@ -8,7 +8,19 @@
   </nav>
   <div class="header-actions">
     <div class="phone"><svg aria-hidden="true"><use href="#phone"/></svg><span><a href="tel:+79656074034">+7 (965) 607-40-34</a><a href="tel:+79600317134">+7 (960) 031-71-34</a></span></div>
-    <a class="header-quote" data-contact-email href="mailto:fluram@yandex.ru"><svg aria-hidden="true"><use href="#mail"/></svg>Написать нам</a>
+    <div class="header-contact">
+      <button class="header-quote" type="button" aria-controls="contact-actions" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9" width="19" height="12" rx="1.5"/><path class="email-flap" d="M3 9 12 16 21 9"/></svg>Написать нам
+      </button>
+      <div class="email-dropdown" id="contact-actions" inert>
+        <div class="email-clip"><div class="email-panel">
+          <span class="email-address">fluram@yandex.ru</span>
+          <button type="button" class="email-action email-copy">Скопировать адрес</button>
+          <a class="email-action email-open" href="mailto:fluram@yandex.ru">Открыть в почте</a>
+        </div></div>
+        <p class="email-status" role="status"></p>
+      </div>
+    </div>
     <button class="burger" data-menu="mobile-list" aria-controls="mobile-list" aria-expanded="false" aria-label="Меню"><svg aria-hidden="true"><use href="#menu"/></svg></button>
   </div>
   <nav class="popover mobile-pop" id="mobile-list" aria-label="Навигация" hidden>
@@ -19,8 +31,4 @@
     <a href="tel:+79656074034">+7 (965) 607-40-34</a>
     <a href="tel:+79600317134">+7 (960) 031-71-34</a>
   </nav>
-  <div class="popover email-feedback" hidden>
-    <p role="status"></p>
-    <button type="button" class="email-copy" hidden>Скопировать адрес</button>
-  </div>
 </header>

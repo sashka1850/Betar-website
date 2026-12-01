@@ -1,5 +1,5 @@
 import {createStudio} from "./scene.js";
-import {initHeader} from "./header.js?v=mail-1";
+import {initHeader} from "./header.js?v=mail-2";
 import "./about.js";
 import "./price.js";
 

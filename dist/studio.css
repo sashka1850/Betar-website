@@ -150,6 +150,21 @@ dialog .primary{margin-top:15px;min-height:44px;font-size:16px;padding:0 17px;bo
 .site-footer address{display:grid;gap:5px;font-style:normal;white-space:nowrap}
 .site-footer a:hover,.landing .phone a:hover{text-decoration:underline}
 @media(max-width:740px){.site-footer-inner{flex-direction:column}}
-.email-feedback{top:calc(100% + 6px);right:10px;left:auto;max-width:calc(100% - 20px);padding:11px 14px;color:var(--navy)}
-.email-feedback p{margin:0;font-size:14px;user-select:text}
-.email-feedback .email-copy{margin-top:5px;padding:6px 0;color:var(--navy);text-decoration:underline}
+.header-contact{position:relative;--contact-blue:#12376b}
+.header-contact .header-quote{position:relative;z-index:1;width:100%;background:var(--contact-blue);transition:border-radius .25s ease}
+.header-contact .header-quote[aria-expanded=true]{border-radius:6px 6px 0 0}
+.header-contact .header-quote svg{overflow:visible}
+.email-flap{transform-origin:12px 9px;transition:transform .28s cubic-bezier(.2,.8,.25,1)}
+.header-quote[aria-expanded=true] .email-flap{transform:scaleY(-1)}
+.email-dropdown{position:absolute;inset:calc(100% - 1px) 0 auto;display:grid;grid-template-rows:0fr;visibility:hidden;white-space:normal;transition:grid-template-rows .28s cubic-bezier(.2,.8,.25,1),visibility 0s .28s}
+.header-quote[aria-expanded=true]+.email-dropdown{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
+.email-clip{overflow:hidden;min-height:0;border-radius:0 0 6px 6px}
+.email-panel{padding:9px 5px 8px;border-top:1px solid #ffffff36;background:var(--contact-blue);color:#fff;transform:translateY(-13px);transition:transform .28s cubic-bezier(.2,.8,.25,1)}
+.header-quote[aria-expanded=true]+.email-dropdown .email-panel{transform:translateY(0)}
+.email-address,.email-action{display:block;width:100%;padding-inline:7px;text-align:right}
+.email-address{padding-block:3px 7px;color:#e3edff;font-size:clamp(11px,1vw,13px);overflow-wrap:anywhere;user-select:all}
+.email-action{min-height:37px;padding-block:8px;border-radius:4px;font-size:clamp(12px,1.05vw,14px)}
+.email-action:hover,.email-action:focus-visible{background:#ffffff24}
+.email-status{position:absolute;right:0;top:calc(100% + 9px);display:none;width:max-content;max-width:min(280px,calc(100vw - 28px));margin:0;padding:10px 12px;border-radius:6px;background:var(--navy);color:#fff;font-size:13px}
+.email-status:not(:empty){display:block}
+@media(prefers-reduced-motion:reduce){.header-contact .header-quote,.email-flap,.email-dropdown,.email-panel{transition:none}}
