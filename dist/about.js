@@ -1,3 +1,4 @@
+import {drawGlobeBorders} from "./globe-borders.js";
 import {setupAboutIcons} from "./about-icons.js";
 
 const textureUrl="./assets/about-globe.webp";
@@ -6,7 +7,10 @@ const renderIcons=setupAboutIcons(section);
 const globe=document.querySelector('#globe'),routes=document.querySelector('#routes');
 const gl=globe.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false});
 const ctx=routes.getContext('2d');
-const rad=Math.PI/180, lat=43*rad, slow=10, cycle=14;
+const rad=Math.PI/180, lat=43*rad;
+const originalSlow=10, fastDuration=4, slowRate=.7;
+const slow=originalSlow/slowRate, cycle=slow+fastDuration;
+const pulsePeriod=2/slowRate;
 const origin=[55.37,50.63]; // Chistopol, Republic of Tatarstan.
 const v=([a,b])=>[Math.cos(a*rad)*Math.sin(b*rad),Math.sin(a*rad),Math.cos(a*rad)*Math.cos(b*rad)];
 const source=v(origin);
@@ -35,9 +39,9 @@ let inView=false, elapsed=0, previous=0, animation=0, painter;
 function longitude(time){
   const mobile=width<=720, startLon=mobile?27:19, slowDegrees=mobile?60:89;
   if(time<=slow)return (startLon+slowDegrees*time/slow)*rad;
-  const fast=time-slow, span=cycle-slow, t=fast/span, speed=slowDegrees/slow;
+  const fast=time-slow, t=fast/fastDuration, speed=slowDegrees/originalSlow;
   const smooth=t*t*t*(10+t*(-15+6*t));
-  return (startLon+slowDegrees+fast*speed+(360-slowDegrees-span*speed)*smooth)*rad;
+  return (startLon+slowDegrees+fast*speed+(360-slowDegrees-fastDuration*speed)*smooth)*rad;
 }
 function project(vec,alt,lon){
   const [x,y,z]=vec;
@@ -152,12 +156,15 @@ function render(){
  const lon=longitude(t);
  painter.draw(lon);
  ctx.clearRect(0,0,width,height);
+ drawGlobeBorders(ctx,cx,cy,radius,lat,lon);
  const p=project(source,1,lon);
- if(t<slow){
-  const beat=Math.floor(t/2),phase=t%2;
+ const pulsePhase=elapsed%pulsePeriod;
+ const launchTime=t-pulsePhase;
+ if(launchTime>=0&&launchTime<slow){
+  const beat=Math.min(routeBands.length-1,Math.floor(launchTime/pulsePeriod));
   for(let k=0;k<6;k++){
    const dst=destination(pass,beat,k);
-   const progress=(phase-.07-k*.055)/1.12;
+   const progress=pulsePhase/1.12;
    if(progress<0||progress>1.55)continue;
    const head=Math.min(1,progress);
    const point=arc(dst,head,lon);
@@ -175,17 +182,19 @@ function render(){
   }
  }
  if(p.visible){
-  const pulse=3.2+7.3*(.5+.5*Math.cos(Math.PI*elapsed));
+  const pulse=3.2+7.3*(.5+.5*Math.cos(2*Math.PI*pulsePhase/pulsePeriod));
   ctx.beginPath();ctx.arc(p.x,p.y,pulse+5,0,Math.PI*2);
   ctx.fillStyle='rgba(255,138,12,.19)';ctx.fill();dot(p,pulse);
  }
 }
 function resize(){
  width=routes.clientWidth;height=routes.clientHeight;dpr=Math.min(devicePixelRatio,1.5);
- for(const canvas of [globe,routes]){canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr)}
- ctx.setTransform(dpr,0,0,dpr,0,0);
+ globe.width=Math.round(width*dpr);globe.height=Math.round(height*dpr);
+ const lineDpr=Math.min(devicePixelRatio,2);
+ routes.width=Math.round(width*lineDpr);routes.height=Math.round(height*lineDpr);
+ ctx.setTransform(lineDpr,0,0,lineDpr,0,0);
  const mobile=width<=720;
- radius=1.5*(mobile?width*.84:Math.min(width*.51,height*1.18));
+ radius=1.35*(mobile?width*.84:Math.min(width*.51,height*1.18));
  cx=mobile?width*.52:width*.68;
  cy=mobile?height*.90:height*.91;
  render();
