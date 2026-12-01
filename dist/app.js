@@ -119,3 +119,91 @@ categories.forEach((button,index)=>button.addEventListener("keydown",e=>{
 
 initHeader({getSelection:()=>selected,getItem:()=>content[selected].item,onEscape:()=>select("overview")});
 document.querySelector(".brand").addEventListener("click",()=>select("overview"));
+
+function initCompanyAnimation(){
+  if(reduce.matches)return;
+
+  const company=document.querySelector(".company");
+  const [intro,work,clients]=company.querySelectorAll(".company-story section");
+  const [year,volume]=company.querySelectorAll(".company-metrics li");
+  const benefits=company.querySelector(".company-benefits");
+  const heading=benefits.previousElementSibling;
+  const cards=[...benefits.children];
+  const fadeDuration=1500;
+  const slideDuration=400;
+  const cardStagger=150;
+  const fade=[{opacity:0},{opacity:1}];
+  const slide=[{opacity:0,translate:"40px 0"},{opacity:1,translate:"0 0"}];
+  const entrance=[];
+  let delay=0;
+
+  function reveal(element,keyframes,duration,step=duration){
+    const animation=element.animate(keyframes,{duration,delay,fill:"backwards",easing:"ease-out"});
+    animation.pause();
+    animation.currentTime=0;
+    entrance.push(animation);
+    delay+=step;
+  }
+
+  reveal(intro,fade,fadeDuration);
+  reveal(year,slide,slideDuration);
+  reveal(volume,slide,slideDuration);
+  reveal(work,fade,fadeDuration);
+  reveal(clients,fade,fadeDuration);
+  reveal(heading,fade,fadeDuration);
+  for(const card of cards)reveal(card,slide,slideDuration,cardStagger);
+
+  const focusAnimations=[];
+  let entered=false;
+  let advantagesVisible=false;
+  function syncFocus(){
+    for(const animation of focusAnimations){
+      if(advantagesVisible&&!document.hidden)animation.play();
+      else animation.pause();
+    }
+  }
+
+  function startFocus(){
+    const step=2500;
+    const cycle=step*cards.length;
+    const scale="var(--benefit-focus-scale)";
+    cards.forEach((card,index)=>{
+      const animation=card.animate([
+        {scale:1,offset:0,easing:"ease-in-out"},
+        {scale,offset:250/cycle},
+        {scale,offset:2250/cycle,easing:"ease-in-out"},
+        {scale:1,offset:step/cycle},
+        {scale:1,offset:1}
+      ],{duration:cycle,delay:index*step,iterations:Infinity});
+      animation.pause();
+      animation.currentTime=0;
+      focusAnimations.push(animation);
+    });
+    syncFocus();
+  }
+
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(entry.target===benefits){
+        advantagesVisible=entry.isIntersecting;
+        syncFocus();
+      }else if(entry.isIntersecting&&!entered){
+        entered=true;
+        observer.unobserve(company);
+        for(const animation of entrance)animation.play();
+        Promise.all(entrance.map(animation=>animation.finished)).then(startFocus,()=>{});
+      }
+    }
+  },{threshold:.12});
+  observer.observe(company);
+  observer.observe(benefits);
+  document.addEventListener("visibilitychange",syncFocus);
+  reduce.addEventListener("change",()=>{
+    if(!reduce.matches)return;
+    observer.disconnect();
+    for(const animation of [...entrance,...focusAnimations])animation.cancel();
+    document.removeEventListener("visibilitychange",syncFocus);
+  });
+}
+
+initCompanyAnimation();
