@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23082752'/%3E%3Ctext x='8' y='30' font-size='29' font-weight='bold' font-family='Arial' fill='white'%3EБ%3C/text%3E%3C/svg%3E">
   <link rel="preload" as="image" href="./assets/studio.webp">
   <link rel="stylesheet" href="./studio.css">
-  <link rel="stylesheet" href="./contacts.css">
+  <link rel="stylesheet" href="./landing.css">
   <link rel="stylesheet" href="./about.css">
   <script type="module" src="./app.js"></script>
 </head>
@@ -32,10 +32,10 @@
 <header class="masthead">
   <a class="brand" href="#about" aria-label="БЕТАР — главная"><img src="./assets/betar.webp" width="171" height="39" alt="БЕТАР"><span>Оптовые поставки</span></a>
   <nav class="desktop-nav" aria-label="Основное меню">
-    <a class="navlink" href="#about">О нас</a>
+    <a class="navlink" href="#about">Главная</a>
     <a class="navlink" href="#products">Продукция</a>
     <a class="navlink" href="./catalog.html">Каталог</a>
-    <a class="navlink" href="#contacts">Контакты</a>
+    <a class="navlink" href="#contacts">О нас</a>
   </nav>
   <div class="header-actions">
     <div class="phone"><svg aria-hidden="true"><use href="#phone"/></svg><span><a href="tel:+79656074034">+7 (965) 607-40-34</a><a href="tel:+79600317134">+7 (960) 031-71-34</a></span></div>
@@ -43,10 +43,10 @@
     <button class="burger" data-menu="mobile-list" aria-controls="mobile-list" aria-expanded="false" aria-label="Меню"><svg aria-hidden="true"><use href="#menu"/></svg></button>
   </div>
   <nav class="popover mobile-pop" id="mobile-list" aria-label="Навигация" hidden>
-    <a href="#about">О нас</a>
+    <a href="#about">Главная</a>
     <a href="#products">Продукция</a>
     <a href="./catalog.html">Каталог</a>
-    <a href="#contacts">Контакты</a>
+    <a href="#contacts">О нас</a>
     <a href="tel:+79656074034">+7 (965) 607-40-34</a>
     <a href="tel:+79600317134">+7 (960) 031-71-34</a>
   </nav>
@@ -128,32 +128,57 @@
   <button class="primary category-price" id="price-open" type="button" data-price-open>Получить прайс <svg aria-hidden="true"><use href="#arrow"/></svg></button>
  </nav>
 </section>
-<section class="contacts" id="contacts" aria-labelledby="contacts-title" tabindex="-1">
- <div class="contacts-directory">
-  <h2 id="contacts-title">Контакты</h2>
-  <ul class="city-list" aria-label="Телефоны по городам">
-    <li class="city-row"><strong>Москва</strong><span><a href="tel:+79600317134">+7 (960) 031-71-34</a> <a href="tel:+78434244849">+7 (84342) 4-48-49</a></span></li>
-    <li class="city-row"><strong>Тула</strong><span><a href="tel:+79050213340">+7 (905) 021-33-40</a> <a href="tel:+78434244849">+7 (84342) 4-48-49</a></span></li>
-    <li class="city-row"><strong>Белгород</strong><span><a href="tel:+79050226933">+7 (905) 022-69-33</a> <a href="tel:+78434244849">+7 (84342) 4-48-49</a></span></li>
-    <li class="city-row"><strong>Брянск</strong><span><a href="tel:+79050213340">+7 (905) 021-33-40</a> <a href="tel:+78434244849">+7 (84342) 4-48-49</a></span></li>
-    <li class="city-row"><strong>Воронеж</strong><span><a href="tel:+79656074034">+7 (965) 607-40-34</a> <a href="tel:+78434244849">+7 (84342) 4-48-49</a></span></li>
-    <li class="city-row"><strong>Калуга</strong><span><a href="tel:+79600317134">+7 (960) 031-71-34</a> <a href="tel:+78434244849">+7 (84342) 4-48-49</a></span></li>
-    <li class="city-row"><strong>Курск</strong><span><a href="tel:+79045263014">+7 (904) 526-30-14</a> <a href="tel:+74712360470">+7 (4712) 36-04-70</a></span></li>
-    <li class="city-row"><strong>Липецк</strong><span><a href="tel:+79656198957">+7 (965) 619-89-57</a> <a href="tel:+78434244849">+7 (84342) 4-48-49</a></span></li>
-    <li class="city-row"><strong>Пенза</strong><span><a href="tel:+79050226933">+7 (905) 022-69-33</a> <a href="tel:+78434244849">+7 (84342) 4-48-49</a></span></li>
-    <li class="city-row"><strong>Саранск</strong><span><a href="tel:+79050213340">+7 (905) 021-33-40</a> <a href="tel:+78434244849">+7 (84342) 4-48-49</a></span></li>
-    <li class="city-row"><strong>Саратов</strong><span><a href="tel:+79656074034">+7 (965) 607-40-34</a> <a href="tel:+78434244849">+7 (84342) 4-48-49</a></span></li>
-    <li class="city-row"><strong>Тамбов</strong><span><a href="tel:+79656196805">+7 (965) 619-68-05</a> <a href="tel:+79107566988">+7 (910) 756-69-88</a></span></li>
-    <li class="city-row"><strong>Чистополь</strong><span><a href="tel:+79600317134">+7 (960) 031-71-34</a> <a href="tel:+78434244849">+7 (84342) 4-48-49</a></span></li>
-  </ul>
-  <div class="company-details">
-   <h3>Реквизиты</h3>
-   <p>ООО «БЕТАР-ПЕНЗА»</p>
-   <dl><div><dt>ИНН</dt><dd>1652019447</dd></div><div><dt>КПП</dt><dd>165201001</dd></div></dl>
+<section class="company" id="contacts" aria-labelledby="company-title" tabindex="-1">
+ <div class="company-inner">
+  <h2 id="company-title">О нас</h2>
+  <div class="company-grid">
+   <div class="company-story">
+    <section>
+     <h3>О компании</h3>
+     <p>Компания «Бетар-Пенза» — эксклюзивный дистрибьютор завода-изготовителя ООО ПКФ «Бетар», одного из ведущих производителей приборов для измерения энергоресурсов в Российской Федерации. Завод выпускает продукцию с 1996 года.</p>
+     <p>Сегодня БЕТАР лидирует по объёму выпуска счётчиков воды и газа в России, а также по числу обслуживаемых регионов России и стран СНГ с предоставлением гарантийного обслуживания. Ежегодно на рынок поставляется более 60 000 000 приборов, отвечающих действующим международным стандартам ISO.</p>
+    </section>
+    <section>
+     <h3>Как мы работаем</h3>
+     <p>За долгие годы работы мы зарекомендовали себя как добросовестный исполнитель заказов. Мы — крупная, надёжная и динамично развивающаяся компания в сфере поставок приборов учёта. В коллективе мы ценим результативность, профессионализм и креативность и применяем эти качества в работе с клиентами.</p>
+     <h3>С кем мы работаем</h3>
+     <p>Мы работаем с оптовыми покупателями, монтажными организациями и муниципальными учреждениями. Каждый клиент может рассчитывать на индивидуальный подход к решению своих вопросов.</p>
+     <p>Мы продолжаем улучшать обслуживание и будем рады видеть вас среди наших клиентов и партнёров.</p>
+    </section>
+   </div>
+   <div class="company-highlights">
+    <ul class="company-metrics">
+     <li><strong>С 1996 года</strong><span>Завод БЕТАР выпускает приборы учёта</span></li>
+     <li><strong>Более 60 млн</strong><span>Приборов ежегодно поставляется на рынок</span></li>
+    </ul>
+    <section>
+     <h3>Наши конкурентные преимущества</h3>
+     <ul class="company-benefits">
+      <li>Многолетний опыт работы</li>
+      <li>Гибкая ценовая политика</li>
+      <li>Индивидуальный подход к клиенту</li>
+      <li>Широкий ассортимент товаров</li>
+      <li>Оперативная доставка</li>
+      <li>Надёжность и гарантия качества</li>
+     </ul>
+    </section>
+   </div>
   </div>
  </div>
 </section>
 </main>
+<footer class="site-footer">
+ <div class="site-footer-inner">
+  <div class="company-details">
+   <h2>ООО «БЕТАР-ПЕНЗА»</h2>
+   <dl><div><dt>ИНН</dt><dd>1652019447</dd></div><div><dt>КПП</dt><dd>165201001</dd></div></dl>
+  </div>
+  <address>
+   <a href="tel:+79656074034">+7 (965) 607-40-34</a>
+   <a href="tel:+79600317134">+7 (960) 031-71-34</a>
+  </address>
+ </div>
+</footer>
 <!-- shared:price-dialog -->
 <dialog id="price-dialog" aria-labelledby="price-title">
   <div class="dialog-heading"><h2 id="price-title">Получить оптовый прайс</h2><button type="button" id="price-close" aria-label="Закрыть">×</button></div>

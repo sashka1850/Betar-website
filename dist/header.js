@@ -17,7 +17,7 @@ function initHeaderNavigation(){
     }
 
     new ResizeObserver(positionIndicator).observe(nav);
-    return {links,positionIndicator};
+    return {nav,links,indicator,positionIndicator};
   });
   const isLanding=document.documentElement.classList.contains("landing");
   const sectionLinks=navigation[0].links.filter(link=>link.hash);
@@ -34,10 +34,43 @@ function initHeaderNavigation(){
     }
   }
 
-  if(!isLanding){
-    activate(location.pathname);
-    return;
+  const storageKey="betar:header-transition";
+  for(const {nav} of navigation){
+    nav.addEventListener("click",event=>{
+      const link=event.target.closest('a[href]:not([href^="tel:"])');
+      if(!link||event.defaultPrevented||event.button!==0||
+        event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||
+        link.pathname===location.pathname||!current)return;
+      try{
+        sessionStorage.setItem(storageKey,JSON.stringify({
+          from:current,to:link.href,expires:Date.now()+30000
+        }));
+      }catch{}
+    });
   }
+
+  const sectionKey=()=>sectionLinks.find(link=>link.hash===location.hash)?.hash||sectionLinks[0].hash;
+  const destination=isLanding?sectionKey():location.pathname;
+  let previous;
+  try{
+    const pending=JSON.parse(sessionStorage.getItem(storageKey));
+    sessionStorage.removeItem(storageKey);
+    if(pending?.to===location.href&&pending.expires>Date.now()&&
+      navigation[0].links.some(link=>(link.hash||link.pathname)===pending.from)){
+      previous=pending.from;
+    }
+  }catch{}
+
+  const desktop=navigation[0].nav;
+  const animateArrival=previous&&desktop.offsetWidth&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  activate(animateArrival?previous:destination);
+  // Paint the starting position before enabling transitions on the new page.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    for(const {indicator} of navigation)indicator.setAttribute("data-ready","");
+    if(animateArrival&&current===previous)activate(isLanding?sectionKey():destination);
+  }));
+
+  if(!isLanding)return;
 
   function syncSection(){
     const threshold=document.querySelector(".masthead").offsetHeight+24;
@@ -49,9 +82,7 @@ function initHeaderNavigation(){
     activate(visible.hash);
   }
 
-  const syncHash=()=>activate(sectionLinks.find(link=>link.hash===location.hash)?.hash||sectionLinks[0].hash);
-  syncHash();
-  window.addEventListener("hashchange",syncHash);
+  window.addEventListener("hashchange",()=>activate(sectionKey()));
   let scrollTimer;
   window.addEventListener("scroll",()=>{
     clearTimeout(scrollTimer);
