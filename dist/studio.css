@@ -46,6 +46,7 @@ svg:not(.symbols){display:block;flex:none;width:1.3em;height:1.3em;fill:none;str
 .copy-zone{position:absolute;z-index:2;top:24%;left:2.79%;width:43%;pointer-events:none}
 .copy-zone button{pointer-events:auto}
 .copy-inner{width:100%}
+.actions:not(:has(> :not([hidden]))){display:none}
 #copy{transition:opacity .185s ease,transform .2s ease-out}
 #copy.leaving{opacity:0;transform:translateY(-5px)}
 #copy.entering{opacity:0;transform:translateY(6px);transition:none}
@@ -58,8 +59,10 @@ svg:not(.symbols){display:block;flex:none;width:1.3em;height:1.3em;fill:none;str
 .primary:hover{background:#dc5f00}
 .primary svg{width:1.08em;height:1.08em}
 .back{font-size:clamp(14px,1vw,18px);min-height:40px;color:#263650}
-.categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.15vw;padding:1.45vw 2.4vw 1vw;border-top:1px solid #f3f4f7;background:#fafafd}
+.categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.15vw;padding:1.45vw 2.4vw 1vw;border-top:1px solid #f3f4f7;background:#fafafd}
 .category{min-width:0;gap:clamp(9px,1vw,20px);height:clamp(61px,4.65vw,98px);padding:0 clamp(15px,2.15vw,43px);border:1px solid #c9cbd6;border-radius:clamp(11px,.95vw,19px);background:linear-gradient(120deg,#fff,#f9f9fc);font-size:clamp(19px,1.76vw,37px);font-weight:620;letter-spacing:-.035em;transition:background .2s,color .2s,border-color .2s}
+.category-price{min-width:0;min-height:0;padding:8px 12px;text-align:center;font-size:clamp(16px,1.58vw,31px)}
+@media(max-width:960px){.categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .category .category-icon{width:1.17em;height:1.32em;stroke-width:2.25}
 .category .end{margin-left:auto;width:.95em;height:.95em;transition:transform .22s}
 @media(hover:hover){.category:hover{background:#edf0f7;border-color:#a1aac1}.category:hover .end{transform:translateX(3px)}}

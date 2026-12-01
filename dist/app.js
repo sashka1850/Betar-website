@@ -46,7 +46,6 @@ function select(id){
   const rangeLink=document.querySelector("#range-link");
   rangeLink.hidden=id==="overview";
   rangeLink.href="./catalog.html#"+id;
-  document.querySelector("#price-open").hidden=id!=="overview";
   for(const button of categories)button.setAttribute("aria-pressed",String(button.dataset.type===id));
   clearTimeout(copyTimer);cancelAnimationFrame(copyFrame);
   copy.classList.remove("entering");
