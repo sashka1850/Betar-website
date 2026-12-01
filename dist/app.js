@@ -126,7 +126,7 @@ function initCompanyAnimation(){
   const benefits=company.querySelector(".company-benefits");
   const heading=benefits.previousElementSibling;
   const cards=[...benefits.children];
-  const fadeDuration=1500;
+  const fadeDuration=750;
   const slideDuration=400;
   const cardStagger=150;
   const fade=[{opacity:0},{opacity:1}];
