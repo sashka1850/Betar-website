@@ -1,6 +1,6 @@
 function initHeaderNavigation(){
   const navigation=[...document.querySelectorAll(".masthead :is(.desktop-nav,.mobile-pop)")].map(nav=>{
-    const links=[...nav.querySelectorAll('a[href]:not([href^="tel:"])')];
+    const links=[...nav.querySelectorAll('a[href]:not([href^="tel:"],.header-retail)')];
     const indicator=document.createElement("span");
     indicator.className="header-nav-indicator";
     indicator.setAttribute("aria-hidden","true");
@@ -37,7 +37,7 @@ function initHeaderNavigation(){
   const storageKey="betar:header-transition";
   for(const {nav} of navigation){
     nav.addEventListener("click",event=>{
-      const link=event.target.closest('a[href]:not([href^="tel:"])');
+      const link=event.target.closest('a[href]:not([href^="tel:"],.header-retail)');
       if(!link||event.defaultPrevented||event.button!==0||
         event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||
         link.pathname===location.pathname||!current)return;
