@@ -1,4 +1,4 @@
-import {createStudio} from "./scene.js";
+import {createStudio} from "./scene.js?v=dial-2";
 import {initHeader} from "./header.js?v=mail-2";
 import "./about.js";
 import "./price.js";

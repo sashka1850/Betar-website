@@ -1,4 +1,4 @@
-import {art} from './art.js';
+import {art} from './art.js?v=dial-2';
 import {home,StudioMotion} from './motion.js';
 import {readingAt,drawReading} from './displays.js';
 
