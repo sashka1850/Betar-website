@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% macro fields() %}
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="revision" value="{{ revision }}">
+{% endmacro %}
+{% macro destinations(current="", exclude="") %}
+{% for section in catalog.sections if section.id != exclude %}
+<option value="{{ section.id }}" {% if current == section.id %}selected{% endif %}>{{ section.title }}</option>
+{% for group in section.groups %}
+<option value="{{ group.id }}" {% if current == group.id %}selected{% endif %}>{{ section.title }} → {{ group.title }}</option>
+{% endfor %}
+{% endfor %}
+{% endmacro %}
+{% macro reorder(action, index, length, section="", group="", card="", source="") %}
+{% if length > 1 %}
+<form action="/admin/change" method="post" class="actions">
+{{ fields() }}<input type="hidden" name="action" value="{{ action }}">
+<input type="hidden" name="section" value="{{ section }}"><input type="hidden" name="group" value="{{ group }}">
+<input type="hidden" name="card" value="{{ card }}"><input type="hidden" name="source" value="{{ source }}">
+{% if index > 0 %}<button name="direction" value="up">Выше</button>{% endif %}
+{% if index + 1 < length %}<button name="direction" value="down">Ниже</button>{% endif %}
+</form>
+{% endif %}
+{% endmacro %}
+{% macro card_form(parent, card=none) %}
+<form action="/admin/change" method="post" enctype="multipart/form-data">
+{{ fields() }}<input type="hidden" name="source" value="{{ parent.id }}">
+{% if card %}<input type="hidden" name="card" value="{{ card.id }}">{% endif %}
+<label>Название <input name="title" maxlength="160" required value="{{ card.title if card else '' }}"></label>
+<label>Краткое описание <textarea name="description" rows="2" maxlength="4000">{{ card.description if card else '' }}</textarea></label>
+<label>Характеристики <textarea name="specs" rows="3" maxlength="4000">{{ card.specs if card else '' }}</textarea></label>
+{% if card and card.image %}
+<img class="photo" src="{{ '/admin/photo/' + card.image[7:] if card.image.startswith('upload:') else '/' + card.image }}" alt="{{ card.title }}">
+{% endif %}
+<label>Фото <input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
+<label>Место в каталоге <select name="destination">{{ destinations(parent.id) }}</select></label>
+<label><input type="checkbox" name="hidden" {% if card and card.hidden %}checked{% endif %}>Скрыть карточку</label>
+<button name="action" value="save_card">{{ 'Сохранить карточку' if card else 'Добавить карточку' }}</button>
+</form>
+{% endmacro %}
+{% macro cards(parent) %}
+{% for card in parent.cards %}
+<details>
+<summary>{{ card.title }} <small>#{{ card.id }}{% if card.hidden %} · скрыта{% endif %}</small></summary>
+{{ card_form(parent, card) }}
+{{ reorder("move_card", loop.index0, loop.length, card=card.id, source=parent.id) }}
+<button type="button" class="danger" data-dialog="delete-card-{{ card.id }}">Удалить карточку</button>
+<dialog id="delete-card-{{ card.id }}">
+<p>Удалить карточку «{{ card.title }}» из черновика?</p>
+<form action="/admin/change" method="post" class="actions">
+{{ fields() }}<input type="hidden" name="source" value="{{ parent.id }}"><input type="hidden" name="card" value="{{ card.id }}">
+<button name="action" value="delete_card" class="danger">Удалить</button><button type="button" data-close>Отмена</button>
+</form></dialog>
+</details>
+{% endfor %}
+<details><summary>Добавить карточку</summary>{{ card_form(parent) }}</details>
+{% endmacro %}
+{% block content %}
+<header><h1>Управление каталогом</h1><form action="/admin/logout" method="post">{{ fields() }}<button>Выйти</button></form></header>
+<p>{{ email }}</p>
+{% for category, message in get_flashed_messages(with_categories=true) %}
+<p class="notice {{ category }}" role="status">{{ message }}</p>
+{% endfor %}
+<div class="panel toolbar">
+<a href="/admin/preview">Предпросмотр черновика</a><a href="/catalog.html">Опубликованный каталог</a>
+<form action="/admin/change" method="post" class="actions">
+{{ fields() }}
+<button name="action" value="publish" class="primary">Опубликовать черновик</button>
+{% if rollback %}<button name="action" value="rollback">Вернуть предыдущую публикацию</button>{% endif %}
+</form>
+</div>
+{% for section in catalog.sections %}
+<details open>
+<summary>{{ section.title }}{% if section.hidden %} <small>· скрыт</small>{% endif %}</summary>
+<form action="/admin/change" method="post">
+{{ fields() }}<input type="hidden" name="section" value="{{ section.id }}">
+<label>Название раздела <input name="title" value="{{ section.title }}" maxlength="160" required></label>
+<label><input type="checkbox" name="hidden" {% if section.hidden %}checked{% endif %}>Скрыть раздел</label>
+<button name="action" value="edit_section">Сохранить раздел</button>
+</form>
+{{ reorder("move_section", loop.index0, loop.length, section=section.id) }}
+{% set count = section.cards | length + (section.groups | map(attribute='cards') | map('length') | sum) %}
+<button type="button" class="danger" data-dialog="delete-{{ section.id }}">Удалить раздел</button>
+<dialog id="delete-{{ section.id }}">
+<h2>Удалить раздел «{{ section.title }}»?</h2>
+<form action="/admin/change" method="post">
+{{ fields() }}<input type="hidden" name="section" value="{{ section.id }}">
+{% if count and catalog.sections | length > 1 %}
+<p>Карточек для переноса: {{ count }}. Выберите новый раздел или подраздел.</p>
+<label>Перенести карточки в <select name="destination" required><option value="">Выберите место</option>{{ destinations(exclude=section.id) }}</select></label>
+{% elif count %}<p>Сначала создайте другой раздел для переноса {{ count }} карточек.</p>{% endif %}
+<div class="actions">
+{% if not count or catalog.sections | length > 1 %}
+<button name="action" value="delete_section" class="danger">{{ 'Перенести и удалить' if count else 'Удалить раздел' }}</button>
+{% endif %}
+<button type="button" data-close>Отмена</button>
+</div></form></dialog>
+{{ cards(section) }}
+{% for group in section.groups %}
+<details>
+<summary>{{ group.title }}</summary>
+<form action="/admin/change" method="post">
+{{ fields() }}<input type="hidden" name="section" value="{{ section.id }}"><input type="hidden" name="group" value="{{ group.id }}">
+<label>Название подраздела <input name="title" value="{{ group.title }}" maxlength="160" required></label>
+<button name="action" value="edit_group">Сохранить подраздел</button>
+</form>
+{{ reorder("move_group", loop.index0, loop.length, section=section.id, group=group.id) }}
+<button type="button" class="danger" data-dialog="delete-{{ group.id }}">Удалить подраздел</button>
+<dialog id="delete-{{ group.id }}">
+<p>Карточки ({{ group.cards | length }}) перейдут в раздел «{{ section.title }}».</p>
+<form action="/admin/change" method="post" class="actions">
+{{ fields() }}<input type="hidden" name="section" value="{{ section.id }}"><input type="hidden" name="group" value="{{ group.id }}">
+<button name="action" value="delete_group" class="danger">Удалить подраздел</button><button type="button" data-close>Отмена</button>
+</form></dialog>
+{{ cards(group) }}
+</details>
+{% endfor %}
+<details><summary>Добавить подраздел</summary>
+<form action="/admin/change" method="post">{{ fields() }}<input type="hidden" name="section" value="{{ section.id }}">
+<label>Название подраздела <input name="title" maxlength="160" required></label>
+<button name="action" value="add_group">Добавить подраздел</button></form>
+</details>
+</details>
+{% endfor %}
+<div class="panel"><h2>Новый раздел</h2>
+<form action="/admin/change" method="post">{{ fields() }}
+<label>Название раздела <input name="title" maxlength="160" required></label>
+<button name="action" value="add_section">Добавить раздел</button>
+</form></div>
+<script>
+for (const button of document.querySelectorAll("[data-dialog]")) {
+  button.addEventListener("click", () => document.getElementById(button.dataset.dialog).showModal());
+}
+for (const button of document.querySelectorAll("[data-close]")) {
+  button.addEventListener("click", () => button.closest("dialog").close());
+}
+</script>
+{% endblock %}

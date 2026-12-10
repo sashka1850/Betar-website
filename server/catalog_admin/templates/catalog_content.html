@@ -1,0 +1,31 @@
+{% if preview %}<p><strong>Предпросмотр черновика</strong> · <a href="/admin/">Вернуться в админку</a></p>{% endif %}
+<h1>Ассортимент</h1>
+<nav class="catalog-nav" aria-label="Разделы каталога">
+{% for section in catalog.sections if not section.hidden %}
+<a href="#{{ section.id }}">{{ section.title }}</a>
+{% endfor %}
+</nav>
+{% macro cards(items) %}
+{% for card in items if not card.hidden %}
+<article>
+  <div class="catalog-item">
+    {% if card.image %}<span class="catalog-thumb"><img src="{{ photo_url(card) }}" alt="{{ card.title }}" width="64" height="56" loading="lazy"></span>{% endif %}
+    <h4>{{ card.title }}</h4>
+  </div>
+  <div>{% if card.description %}<p>{{ card.description }}</p>{% endif %}
+  {% if card.specs %}<p class="catalog-specs">{{ card.specs }}</p>{% endif %}</div>
+  {% if card.offer %}<div><a href="/water.html#product">Запросить предложение →</a></div>{% endif %}
+</article>
+{% endfor %}
+{% endmacro %}
+{% for section in catalog.sections if not section.hidden %}
+<section aria-labelledby="{{ section.id }}">
+  <div class="catalog-heading"><h2 id="{{ section.id }}">{{ section.title }}</h2>
+  <button type="button" class="primary" data-price-open>Получить прайс <svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
+  {{ cards(section.cards) }}
+  {% for group in section.groups if group.cards | rejectattr('hidden') | list %}
+  <h3 id="{{ group.id }}">{{ group.title }}</h3>
+  {{ cards(group.cards) }}
+  {% endfor %}
+</section>
+{% endfor %}

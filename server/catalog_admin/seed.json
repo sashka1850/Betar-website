@@ -1,0 +1,212 @@
+{
+  "next_id": 20,
+  "sections": [
+    {
+      "id": "gas",
+      "title": "Газ",
+      "hidden": false,
+      "groups": [],
+      "cards": [
+        {
+          "id": 1,
+          "title": "СГБМ",
+          "description": "Струйно-акустический. Вертикальный или горизонтальный монтаж. Дистанционный съём — опция.",
+          "specs": "",
+          "image": "assets/gas.webp",
+          "hidden": false,
+          "offer": false
+        },
+        {
+          "id": 2,
+          "title": "СГБМ · U-образный тройник",
+          "description": "U-образный тройник под присоединение мембранного счётчика. Температурная коррекция. Межповерочный интервал 12 лет.",
+          "specs": "",
+          "image": "assets/gas.webp",
+          "hidden": false,
+          "offer": false
+        },
+        {
+          "id": 3,
+          "title": "СГБМ · RS-485",
+          "description": "Проводной RS-485. Тройник с одной или двумя накидными гайками. Межповерочный интервал 12 лет.",
+          "specs": "",
+          "image": "assets/gas.webp",
+          "hidden": false,
+          "offer": false
+        },
+        {
+          "id": 4,
+          "title": "СГБМ · LoRaWAN ВЕГА",
+          "description": "Радиоканал ВЕГА по LoRaWAN. Передаёт показания и аварийные сообщения.",
+          "specs": "",
+          "image": "assets/gas.webp",
+          "hidden": false,
+          "offer": false
+        },
+        {
+          "id": 5,
+          "title": "СГБМ · LoRaWAN Лартех",
+          "description": "Радиоканал Лартех по LoRaWAN. Передаёт показания и аварийные сообщения.",
+          "specs": "",
+          "image": "assets/gas.webp",
+          "hidden": false,
+          "offer": false
+        },
+        {
+          "id": 6,
+          "title": "СГБМ · фланцевый тройник",
+          "description": "Фланцевый тройник под присоединение ротационного счётчика. Температурная коррекция. Межповерочный интервал 12 лет.",
+          "specs": "",
+          "image": "assets/gas.webp",
+          "hidden": false,
+          "offer": false
+        },
+        {
+          "id": 7,
+          "title": "СГК",
+          "description": "Струйно-акустический. Вертикальный или горизонтальный монтаж. Импульсный выход доступен как опция.",
+          "specs": "",
+          "image": "assets/gas.webp",
+          "hidden": false,
+          "offer": false
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "title": "Вода",
+      "hidden": false,
+      "groups": [
+        {
+          "id": "household",
+          "title": "Бытовые счётчики",
+          "cards": [
+            {
+              "id": 8,
+              "title": "СХВ / СГВ",
+              "description": "СХВ для холодной воды 5–40 °C, СГВ для холодной и горячей 5–90 °C. Давление до 1,0 МПа. Доступен импульсный выход.",
+              "specs": "",
+              "image": "assets/water.webp",
+              "hidden": false,
+              "offer": true
+            },
+            {
+              "id": 9,
+              "title": "СХВМ / СГВМ",
+              "description": "Малогабаритные. СХВМ 5–40 °C, СГВМ 5–90 °C. Давление до 1,0 МПа.",
+              "specs": "",
+              "image": "assets/water.webp",
+              "hidden": false,
+              "offer": false
+            },
+            {
+              "id": 10,
+              "title": "СГВ-М · механический",
+              "description": "Для Ду 15 монтажная длина 80 или 110 мм. Класс C при горизонтальном монтаже счётным устройством вверх. До 1,0 МПа.",
+              "specs": "",
+              "image": "assets/water.webp",
+              "hidden": false,
+              "offer": false
+            },
+            {
+              "id": 11,
+              "title": "СГВ-Э · проводной",
+              "description": "Электронный вычислитель. RS-485 или импульсный выход. Класс C при горизонтальном монтаже счётным устройством вверх. До 1,0 МПа.",
+              "specs": "",
+              "image": "assets/water.webp",
+              "hidden": false,
+              "offer": false
+            },
+            {
+              "id": 12,
+              "title": "СГВ-Э · LoRaWAN КАРАТ",
+              "description": "LoRaWAN КАРАТ, оптопорт, R100. Архив на 24 часа, 365 суток и 120 месяцев.",
+              "specs": "",
+              "image": "assets/water.webp",
+              "hidden": false,
+              "offer": false
+            },
+            {
+              "id": 13,
+              "title": "СХВЭ / СГВЭ · проводные",
+              "description": "RS-485 или импульсный выход. Кабель RS-485 стандартно 1 м, длина и разъём RJ-45 доступны по запросу.",
+              "specs": "",
+              "image": "assets/water.webp",
+              "hidden": false,
+              "offer": false
+            },
+            {
+              "id": 14,
+              "title": "СХВЭ / СГВЭ · LoRaWAN ВЕГА",
+              "description": "LoRaWAN ВЕГА. Передача показаний и аварийных сообщений. На странице разграничены поколения приборов.",
+              "specs": "",
+              "image": "assets/water.webp",
+              "hidden": false,
+              "offer": false
+            },
+            {
+              "id": 15,
+              "title": "СХВЭ / СГВЭ · NB-IoT ВЕГА",
+              "description": "NB-IoT ВЕГА. Передача показаний и аварийных сообщений через сеть сотового оператора.",
+              "specs": "",
+              "image": "assets/water.webp",
+              "hidden": false,
+              "offer": false
+            }
+          ]
+        },
+        {
+          "id": "industrial",
+          "title": "Промышленные счётчики",
+          "cards": [
+            {
+              "id": 16,
+              "title": "СВМ · крыльчатый",
+              "description": "Многоструйный крыльчатый. 5–90 °C, до 1,0 МПа. Класс B, горизонтальный монтаж.",
+              "specs": "",
+              "image": "assets/water.webp",
+              "hidden": false,
+              "offer": false
+            },
+            {
+              "id": 17,
+              "title": "СВМТ · турбинный",
+              "description": "Турбинный. 5–90 °C, до 1,0 МПа. Класс B, горизонтальный монтаж.",
+              "specs": "",
+              "image": "assets/water.webp",
+              "hidden": false,
+              "offer": false
+            }
+          ]
+        }
+      ],
+      "cards": []
+    },
+    {
+      "id": "electric",
+      "title": "Электроэнергия",
+      "hidden": false,
+      "groups": [],
+      "cards": [
+        {
+          "id": 18,
+          "title": "ЭСО-211",
+          "description": "Активная энергия, однофазная двухпроводная сеть 50 Гц. Многотарифный учёт и проводной RS-485.",
+          "specs": "",
+          "image": "assets/electric.webp",
+          "hidden": false,
+          "offer": false
+        },
+        {
+          "id": 19,
+          "title": "МУР 1001.5 SmartOn EE1",
+          "description": "230 В, 50 Гц, 4 тарифа. Ток 5/60 или 10/100 А. Сменные модули связи, включая RS-485, GSM, LoRa и Wi-Fi.",
+          "specs": "",
+          "image": "assets/electric.webp",
+          "hidden": false,
+          "offer": false
+        }
+      ]
+    }
+  ]
+}

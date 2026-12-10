@@ -3,20 +3,6 @@ import "./price.js";
 
 initHeader();
 
-const details = document.querySelector("#catalog-details");
-const detailsTitle = document.querySelector("#catalog-details-title");
-const detailsDescription = document.querySelector("#catalog-details-description");
-
-document.querySelector("main").addEventListener("click", event => {
-  const button = event.target.closest("[data-catalog-details]");
-  if (!button) return;
-
-  const product = button.closest("article");
-  detailsTitle.textContent = product.querySelector("h4").textContent;
-  detailsDescription.textContent = product.querySelector("p").textContent;
-  details.showModal();
-});
-
 const catalogNav = document.querySelector(".catalog-nav");
 const sections = Array.from(document.querySelectorAll("main > section[aria-labelledby]"), section => {
   const heading = document.getElementById(section.getAttribute("aria-labelledby"));
@@ -28,7 +14,7 @@ const sections = Array.from(document.querySelectorAll("main > section[aria-label
 const indicator = document.createElement("span");
 indicator.className = "catalog-nav-indicator";
 indicator.setAttribute("aria-hidden", "true");
-catalogNav.append(indicator, ...sections.map(section => section.link));
+catalogNav.replaceChildren(indicator, ...sections.map(section => section.link));
 
 let activeLink;
 let pendingLink;

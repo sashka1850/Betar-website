@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Управление каталогом · БЕТАР</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#102b50;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:2rem 1rem 5rem}h1{font-size:clamp(2rem,4vw,3rem);margin:.5rem 0}
+a{color:#164c87}header,.toolbar,.actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+header{justify-content:space-between}.panel,details{padding:1rem;margin:1rem 0;background:#fff;border:1px solid #d6deea;border-radius:10px}
+details details{background:#f8fafd}summary{cursor:pointer;font-weight:650}summary small,small{color:#536987}
+form{margin:.5rem 0}label{display:block;margin:.5rem 0}input,select,textarea,button{font:inherit}
+input:not([type=checkbox]),textarea,select{width:100%;padding:.4rem;border:1px solid #8294aa;border-radius:5px}
+input[type=checkbox]{margin-right:.5rem}button{border:1px solid #8294aa;background:#fff;color:#102b50;border-radius:6px;padding:.4rem .8rem;cursor:pointer}
+.primary{background:#be4e00;color:#fff;border-color:#be4e00}.danger{color:#9a2113}.notice{padding:.75rem;background:#e6f4ea}.error{background:#ffebe8}
+dialog{max-width:min(36rem,calc(100% - 2rem));border:1px solid #8294aa;border-radius:10px;color:inherit;padding:1.25rem}
+dialog::backdrop{background:#102b5088}.photo{max-width:120px;max-height:80px;object-fit:contain}
+</style>
+</head><body><main>{% block content %}{% endblock %}</main></body></html>
