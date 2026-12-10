@@ -49,15 +49,15 @@ def create_app():
     secret = os.environ["CATALOG_SESSION_SECRET"]
     if len(secret) < 32:
         raise ValueError("CATALOG_SESSION_SECRET must have at least 32 characters")
-    client_id = os.environ["CATALOG_GOOGLE_CLIENT_ID"]
-    client_secret = os.environ["CATALOG_GOOGLE_CLIENT_SECRET"]
-    callback = origin + "/admin/auth/google/callback"
+    client_id = os.environ["CATALOG_YANDEX_CLIENT_ID"]
+    client_secret = os.environ["CATALOG_YANDEX_CLIENT_SECRET"]
+    callback = origin + "/admin/auth/yandex/callback"
     state_path = Path(os.environ["CATALOG_DATA_DIR"])
     state_path.mkdir(parents=True, exist_ok=True)
     db_path = state_path / "catalog.sqlite3"
     app = Flask(__name__, static_folder=None)
     app.config.update(
-        SECRET_KEY=secret, SESSION_COOKIE_NAME="catalog_session",
+        SECRET_KEY=secret, SESSION_COOKIE_NAME="catalog_yandex_session",
         SESSION_COOKIE_SECURE=parsed.scheme == "https", SESSION_COOKIE_SAMESITE="Lax",
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8), MAX_CONTENT_LENGTH=6 * 1024 * 1024,
     )
@@ -82,8 +82,8 @@ def create_app():
         emails = os.environ.get("CATALOG_ADMIN_EMAILS", "").split(",")
         return bool(email) and email in {entry.strip().lower() for entry in emails}
 
-    def google_json(url, *, data=None, token=None):
-        headers = {"Authorization": f"Bearer {token}"} if token else {}
+    def yandex_json(url, *, data=None, token=None):
+        headers = {"Authorization": f"OAuth {token}"} if token else {}
         outgoing = Request(url, urlencode(data).encode() if data else None, headers)
         with urlopen(outgoing, timeout=10) as response:
             return json.load(response)
@@ -104,7 +104,7 @@ def create_app():
     def admin_access():
         if not request.path.startswith("/admin/"):
             return
-        if request.endpoint in {"login", "google_login", "google_callback"}:
+        if request.endpoint in {"login", "yandex_login", "yandex_callback"}:
             return
         if not allowed(session.get("email")):
             session.clear()
@@ -118,8 +118,8 @@ def create_app():
     def login():
         return render_template("login.html")
 
-    @app.get("/admin/auth/google")
-    def google_login():
+    @app.get("/admin/auth/yandex")
+    def yandex_login():
         from base64 import urlsafe_b64encode
 
         session.clear()
@@ -128,28 +128,28 @@ def create_app():
         challenge = urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
         query = urlencode({
             "client_id": client_id, "redirect_uri": callback, "response_type": "code",
-            "scope": "openid email", "state": session["oauth"],
-            "code_challenge": challenge, "code_challenge_method": "S256", "prompt": "select_account",
+            "scope": "login:email", "state": session["oauth"],
+            "code_challenge": challenge, "code_challenge_method": "S256", "force_confirm": "yes",
         })
-        return redirect("https://accounts.google.com/o/oauth2/v2/auth?" + query)
+        return redirect("https://oauth.yandex.ru/authorize?" + query)
 
-    @app.get("/admin/auth/google/callback")
-    def google_callback():
+    @app.get("/admin/auth/yandex/callback")
+    def yandex_callback():
         state = session.pop("oauth", "")
         verifier = session.pop("verifier", "")
         code = request.args.get("code")
         if not state or not verifier or not code or not secrets.compare_digest(state, request.args.get("state", "")):
             abort(400, "Не удалось подтвердить сессию входа. Откройте /admin/ и повторите вход.")
         try:
-            token = google_json("https://oauth2.googleapis.com/token", data={
+            token = yandex_json("https://oauth.yandex.ru/token", data={
                 "code": code, "client_id": client_id, "client_secret": client_secret,
                 "redirect_uri": callback, "grant_type": "authorization_code", "code_verifier": verifier,
             })
-            user = google_json("https://openidconnect.googleapis.com/v1/userinfo", token=token["access_token"])
+            user = yandex_json("https://login.yandex.ru/info?format=json", token=token["access_token"])
         except (OSError, ValueError, KeyError):
-            abort(502, "Не удалось подтвердить вход через Google.")
-        email = user.get("email", "").lower()
-        if user.get("email_verified") is not True or not allowed(email):
+            abort(502, "Не удалось подтвердить вход через Яндекс ID.")
+        email = (user.get("default_email") or "").strip().lower()
+        if not allowed(email):
             abort(403, "Этот аккаунт не имеет доступа к админке.")
         session.clear()
         session.permanent = True

@@ -34,7 +34,7 @@ if test_origin:
     host = escape(test_origin, quote=True)
     links = (
         f'<p><a href="{host}/catalog.html">Открыть тестовый каталог</a></p>'
-        f'<p><a href="{host}/admin/">Войти в админку через Google</a></p>'
+        f'<p><a href="{host}/admin/">Войти в админку через Яндекс ID</a></p>'
     )
 else:
     links = "<p>Адрес тестового сервера пока не подключён.</p>"
