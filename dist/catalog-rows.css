@@ -8,3 +8,11 @@
 .catalog-thumb img{width:100%;height:100%;object-fit:contain;min-height:0}
 .catalog-details-trigger{color:#164c87;text-align:left;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:720px){.catalog-row{grid-template-columns:1fr;gap:8px}}
+button.catalog-thumb{position:relative;cursor:zoom-in}
+button.catalog-thumb:hover{border-color:#829fc5}
+.catalog-photo-count{position:absolute;right:2px;bottom:2px;background:#082752;color:#fff;border-radius:4px;padding:0 4px;font-size:11px}
+#catalog-gallery{width:min(850px,calc(100% - 24px));padding:clamp(12px,3vw,26px)}
+.gallery-image{display:block;width:100%;height:min(64vh,560px);margin:14px auto;object-fit:contain;background:#f4f6fb;border-radius:8px}
+.gallery-controls{display:flex;justify-content:center;align-items:center;gap:16px}
+.gallery-controls button{width:44px;height:40px;border:1px solid #dbe2ee;border-radius:6px;color:#082752}
+.gallery-controls button:hover{background:#edf1f8}

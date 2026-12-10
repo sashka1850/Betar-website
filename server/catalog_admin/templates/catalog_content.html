@@ -9,7 +9,11 @@
 {% for card in items if not card.hidden %}
 <article class="catalog-row">
   <div class="catalog-item">
-    {% if card.image %}<span class="catalog-thumb"><img src="{{ photo_url(card) }}" alt="{{ card.title }}" width="64" height="56" loading="lazy"></span>{% endif %}
+    {% set photos = card_photos(card) %}
+    {% if photos %}
+    <button type="button" class="catalog-thumb" data-gallery aria-haspopup="dialog" aria-label="Открыть фото: {{ card.title }}"><img src="{{ photo_url(photos[0]) }}" alt="" width="64" height="56" loading="lazy">{% if photos|length > 1 %}<span class="catalog-photo-count">{{ photos|length }}</span>{% endif %}</button>
+    <template data-gallery-photos>{% for image in photos[1:] %}<span data-src="{{ photo_url(image) }}"></span>{% endfor %}</template>
+    {% endif %}
     <h4>{{ card.title }}</h4>
   </div>
   <div>{% if card.description %}<p>{{ card.description }}</p>{% endif %}</div>

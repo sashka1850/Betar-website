@@ -28,12 +28,25 @@ def containers(catalog):
         yield from section["groups"]
 
 
+def card_photos(card):
+    if "images" in card:
+        return card["images"]
+    return [card["image"]] if card.get("image") else []
+
+
+def photo_url(image, preview=False):
+    if image.startswith("upload:"):
+        return ("/admin/photo/" if preview else "/catalog-photo/") + image[7:]
+    return "/" + image
+
+
 def public_photos(catalog):
     return {
-        card["image"]
+        image
         for section in catalog["sections"] if not section["hidden"]
         for group in [section, *section["groups"]]
         for card in group["cards"] if not card["hidden"]
+        for image in card_photos(card)
     }
 
 
@@ -59,7 +72,7 @@ def create_app():
     app.config.update(
         SECRET_KEY=secret, SESSION_COOKIE_NAME="catalog_yandex_session",
         SESSION_COOKIE_SECURE=parsed.scheme == "https", SESSION_COOKIE_SAMESITE="Lax",
-        PERMANENT_SESSION_LIFETIME=timedelta(hours=8), MAX_CONTENT_LENGTH=6 * 1024 * 1024,
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=8), MAX_CONTENT_LENGTH=30 * 1024 * 1024,
     )
 
     @contextmanager
@@ -165,7 +178,8 @@ def create_app():
     def editor():
         draft, revision, rollback = snapshot(0)
         return render_template("editor.html", catalog=draft, revision=revision, rollback=rollback,
-                               csrf=session["csrf"], email=session["email"])
+                               csrf=session["csrf"], email=session["email"],
+                               card_photos=card_photos, photo_url=lambda image: photo_url(image, True))
 
     @app.post("/admin/logout")
     def logout():
@@ -181,10 +195,7 @@ def create_app():
         _, after = tail.split("<!-- catalog:end -->", 1)
         content = render_template(
             "catalog_content.html", catalog=draft, preview=preview,
-            photo_url=lambda card: (
-                ("/admin/photo/" if preview else "/catalog-photo/") + card["image"][7:]
-                if card["image"].startswith("upload:") else "/" + card["image"]
-            ),
+            card_photos=card_photos, photo_url=lambda image: photo_url(image, preview),
         )
         page = re.sub(r'(href|src)="\./', r'\1="/', before + content + after)
         # The existing Apps Script accepts confirmations on the GitHub Pages origin.
@@ -235,7 +246,7 @@ def create_app():
                 elif action == "rollback":
                     db.execute("UPDATE catalog SET published=previous, previous=published, revision=revision+1 WHERE previous IS NOT NULL")
                 else:
-                    mutate(catalog, request.form, request.files.get("image"), db)
+                    mutate(catalog, request.form, request.files.getlist("image"), db)
                     db.execute("UPDATE catalog SET draft=?, revision=revision+1",
                                (json.dumps(catalog, ensure_ascii=False),))
         except ValueError as error:
@@ -280,7 +291,7 @@ def image_upload(upload, db):
     return "upload:" + key
 
 
-def mutate(catalog, form, upload, db):
+def mutate(catalog, form, uploads, db):
     sections = catalog["sections"]
     action = form.get("action")
     title = form.get("title", "").strip()
@@ -291,7 +302,7 @@ def mutate(catalog, form, upload, db):
         sections.append(dict(id="section-" + secrets.token_hex(8), title=title, hidden=False, cards=[], groups=[]))
         return
     if action in {"delete_card", "move_card", "save_card"}:
-        change_card(catalog, form, upload, db)
+        change_card(catalog, form, uploads, db)
         return
     section_index, section = locate(sections, form.get("section"))
     if action == "edit_section":
@@ -322,7 +333,7 @@ def mutate(catalog, form, upload, db):
         raise ValueError("Неизвестное действие.")
 
 
-def change_card(catalog, form, upload, db):
+def change_card(catalog, form, uploads, db):
     action = form["action"]
     current = form.get("card")
     all_containers = list(containers(catalog))
@@ -345,8 +356,14 @@ def change_card(catalog, form, upload, db):
     description, specs = (form.get(field, "").strip() for field in ("description", "specs"))
     if max(len(description), len(specs)) > 4000:
         raise ValueError("Описание и характеристики должны содержать до 4000 символов каждое.")
-    if upload and upload.filename:
-        card["image"] = image_upload(upload, db)
+    removed = set(form.getlist("remove_image"))
+    images = [image for image in card_photos(card) if image not in removed]
+    uploads = [upload for upload in uploads if upload.filename]
+    if len(images) + len(uploads) > 10:
+        raise ValueError("В карточке может быть не больше 10 фото.")
+    images.extend(image_upload(upload, db) for upload in uploads)
+    card["images"] = list(dict.fromkeys(images))
+    card["image"] = card["images"][0] if card["images"] else ""
     card.update(title=form["title"].strip(), description=description, specs=specs, hidden="hidden" in form)
     if source is not target:
         if source is not None:

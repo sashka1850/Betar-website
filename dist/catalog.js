@@ -140,3 +140,46 @@ if("PageRevealEvent" in window){
 }else{
   window.addEventListener("load",()=>animateCatalogRows(),{once:true});
 }
+
+const gallery = document.querySelector("#catalog-gallery");
+const galleryTitle = gallery.querySelector("h2");
+const galleryImage = gallery.querySelector("img");
+const galleryControls = gallery.querySelector(".gallery-controls");
+const galleryStatus = galleryControls.querySelector('[role="status"]');
+let photos = [];
+let photoIndex = 0;
+
+function showGalleryPhoto(index) {
+  photoIndex = (index + photos.length) % photos.length;
+  galleryImage.src = photos[photoIndex];
+  galleryImage.alt = galleryTitle.textContent + " — фото " + (photoIndex + 1);
+  galleryStatus.textContent = (photoIndex + 1) + " / " + photos.length;
+}
+
+document.querySelector("main").addEventListener("click", event => {
+  const button = event.target.closest("[data-gallery]");
+  if (!button) return;
+  const item = button.closest(".catalog-item");
+  const extra = item.querySelector("template[data-gallery-photos]");
+  photos = [button.querySelector("img").src,
+    ...Array.from(extra?.content.querySelectorAll("[data-src]") ?? [], image => image.dataset.src)];
+  galleryTitle.textContent = item.querySelector("h4").textContent;
+  galleryControls.hidden = photos.length < 2;
+  showGalleryPhoto(0);
+  gallery.showModal();
+});
+galleryControls.addEventListener("click", event => {
+  const button = event.target.closest("[data-gallery-step]");
+  if (button) showGalleryPhoto(photoIndex + Number(button.dataset.galleryStep));
+});
+gallery.addEventListener("keydown", event => {
+  if (photos.length < 2 || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+  event.preventDefault();
+  showGalleryPhoto(photoIndex + (event.key === "ArrowRight" ? 1 : -1));
+});
+gallery.addEventListener("click", event => {
+  if (event.target !== gallery) return;
+  const rect = gallery.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right ||
+      event.clientY < rect.top || event.clientY > rect.bottom) gallery.close();
+});
