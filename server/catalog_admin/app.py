@@ -65,6 +65,9 @@ def create_app():
     client_id = os.environ["CATALOG_YANDEX_CLIENT_ID"]
     client_secret = os.environ["CATALOG_YANDEX_CLIENT_SECRET"]
     callback = origin + "/admin/auth/yandex/callback"
+    price_endpoint = os.getenv("CATALOG_PRICE_ENDPOINT", "").strip()
+    if price_endpoint and not re.fullmatch(r"https://script\.google\.com/macros/s/[a-zA-Z0-9_-]+/exec", price_endpoint):
+        raise ValueError("CATALOG_PRICE_ENDPOINT must be an Apps Script /exec URL")
     state_path = Path(os.environ["CATALOG_DATA_DIR"])
     state_path.mkdir(parents=True, exist_ok=True)
     db_path = state_path / "catalog.sqlite3"
@@ -151,7 +154,7 @@ def create_app():
         state = session.pop("oauth", "")
         verifier = session.pop("verifier", "")
         code = request.args.get("code")
-        if not state or not verifier or not code or not secrets.compare_digest(state, request.args.get("state", "")):
+        if not state or not verifier or not code or not secrets.compare_digest(state.encode(), request.args.get("state", "").encode()):
             abort(400, "Не удалось подтвердить сессию входа. Откройте /admin/ и повторите вход.")
         try:
             token = yandex_json("https://oauth.yandex.ru/token", data={
@@ -186,8 +189,9 @@ def create_app():
         session.clear()
         return redirect("/admin/login")
 
-    def test_html(page):
-        return re.sub(r'data-endpoint="[^"]*"', 'data-endpoint=""', page)
+    def configure_price_form(page, preview=False):
+        endpoint = "" if preview else price_endpoint
+        return re.sub(r'data-endpoint="[^"]*"', f'data-endpoint="{endpoint}"', page)
 
     def render_catalog(draft, preview=False):
         source = (DIST / "catalog.html").read_text(encoding="utf-8")
@@ -198,8 +202,7 @@ def create_app():
             card_photos=card_photos, photo_url=lambda image: photo_url(image, preview),
         )
         page = re.sub(r'(href|src)="\./', r'\1="/', before + content + after)
-        # The existing Apps Script accepts confirmations on the GitHub Pages origin.
-        return test_html(page)
+        return configure_price_form(page, preview)
 
     @app.get("/admin/preview")
     def preview():
@@ -228,7 +231,7 @@ def create_app():
     @app.get("/<path:filename>")
     def static(filename="index.html"):
         if filename in {"index.html", "water.html"}:
-            return test_html((DIST / filename).read_text(encoding="utf-8"))
+            return configure_price_form((DIST / filename).read_text(encoding="utf-8"))
         return send_from_directory(DIST, filename)
 
     @app.post("/admin/change")

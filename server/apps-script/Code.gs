@@ -54,7 +54,7 @@ function locked_(callback) {
   }
 }
 
-function mail_(config, email, followId) {
+function priceFile_(config) {
   const files = DriveApp.getFolderById(config.PRICE_FOLDER_ID).getFiles();
   if (!files.hasNext()) throw new Error("Price folder is empty");
   const file = files.next();
@@ -62,12 +62,46 @@ function mail_(config, email, followId) {
   if (file.getMimeType().startsWith("application/vnd.google-apps.")) {
     throw new Error("Use an uploaded attachment such as XLSX or PDF");
   }
-  let subject = config.PRICE_SUBJECT || "Оптовый прайс БЕТАР";
-  let body = config.PRICE_BODY || "Добрый день!\n\nВо вложении актуальный оптовый прайс БЕТАР. Если есть вопросы, ответьте на это письмо.";
-  if (followId) {
-    subject = config.FOLLOW_UP_SUBJECT || "Оптовый прайс БЕТАР — обсудим поставку?";
-    body = config.FOLLOW_UP_BODY || "Добрый день!\n\nПрикладываем актуальный прайс БЕТАР. Ответьте на это письмо, чтобы обсудить условия поставки и сотрудничество.";
+  return file;
+}
+
+function mailTemplate_(config, followUp) {
+  const key = followUp ? "FOLLOW_UP" : "PRICE";
+  const subject = config[key + "_SUBJECT"] || (followUp
+    ? "Оптовый прайс БЕТАР — обсудим поставку?"
+    : "Оптовый прайс БЕТАР");
+  const fileId = (config[key + "_BODY_FILE_ID"] || "").trim();
+  if (fileId) {
+    const file = DriveApp.getFileById(fileId);
+    if (!file.getName().toLowerCase().endsWith(".txt") ||
+        file.getMimeType().startsWith("application/vnd.google-apps.")) {
+      throw new Error(key + "_BODY_FILE_ID must point to an uploaded .txt file");
+    }
+    const body = file.getBlob().getDataAsString("UTF-8").replace(/^\uFEFF/, "");
+    if (!body.trim() || body.includes("\uFFFD")) {
+      throw new Error(key + "_BODY_FILE_ID must point to a non-empty UTF-8 file");
+    }
+    return { subject, body };
   }
+  const body = config[key + "_BODY"] || (followUp
+    ? "Добрый день!\n\nПрикладываем актуальный прайс БЕТАР. Ответьте на это письмо, чтобы обсудить условия поставки и сотрудничество."
+    : "Добрый день!\n\nВо вложении актуальный оптовый прайс БЕТАР. Если есть вопросы, ответьте на это письмо.");
+  return { subject, body };
+}
+
+function checkSetup() {
+  const config = settings_();
+  workbook_(config).getSheets();
+  priceFile_(config).getBlob();
+  mailTemplate_(config, false);
+  mailTemplate_(config, true);
+  GmailApp.getAliases();
+  console.log("OK: Sheets, price file, both mail templates and Gmail access.");
+}
+
+function mail_(config, email, followId) {
+  const { subject, body } = mailTemplate_(config, Boolean(followId));
+  const file = priceFile_(config);
   const options = { attachments: [file.getBlob().setName(file.getName())] };
   const sent = GmailApp.createDraft(email, subject, body, options).send();
   return sent.getHeader("Message-ID");

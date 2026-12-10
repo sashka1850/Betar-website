@@ -10,4 +10,4 @@ RUN chmod -R a+rX /app/server /app/dist
 USER 10001:10001
 ENV CATALOG_DATA_DIR=/data PYTHONDONTWRITEBYTECODE=1
 EXPOSE 8000
-CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 2 'server.catalog_admin.app:create_app()'"]
+CMD ["sh", "-c", "exec gunicorn --no-control-socket --bind 0.0.0.0:${PORT:-8000} --workers 2 'server.catalog_admin.app:create_app()'"]

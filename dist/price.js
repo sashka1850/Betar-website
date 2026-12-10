@@ -6,8 +6,8 @@ const priceStatus = document.querySelector("#price-status");
 const done = document.querySelector("#price-done");
 const flight = createMailFlight(priceDialog.querySelector(".mail-flight"));
 const submit = priceForm.querySelector("[type=submit]");
-const endpoint = priceForm.dataset.endpoint || (location.hostname === "127.0.0.1" ? "/price" : "");
-const isAppsScript = /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(endpoint);
+const endpoint = priceForm.dataset.endpoint;
+const canSend = /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(endpoint);
 let sending = false;
 let sent = false;
 
@@ -28,7 +28,7 @@ priceDialog.addEventListener("close", () => {
   }
 });
 
-if (!endpoint) {
+if (!canSend) {
   submit.disabled = true;
   priceStatus.textContent = "Отправка прайса пока недоступна.";
 }
@@ -78,27 +78,16 @@ function submitToAppsScript(fields) {
   });
 }
 
-async function requestPrice(fields) {
-  if (isAppsScript) return submitToAppsScript(fields);
-  const response = await fetch(endpoint, {
-    method: "POST",
-    body: new URLSearchParams(fields),
-    signal: AbortSignal.timeout(45000),
-  });
-  if (response.status === 429) return { ok: false, code: "rate_limit" };
-  return response.ok ? response.json() : { ok: false };
-}
-
 priceForm.addEventListener("submit", async event => {
   event.preventDefault();
-  if (!endpoint || sending) return;
+  if (!canSend || sending) return;
   const fields = new FormData(priceForm);
   sending = true;
   submit.disabled = true;
   priceStatus.textContent = "Отправляем прайс…";
   flight.start();
   try {
-    const result = await requestPrice(fields);
+    const result = await submitToAppsScript(fields);
     if (!result.ok) flight.reset();
     if (result.code === "rate_limit") {
       priceStatus.textContent = "Прайс недавно запрашивали или превышен лимит отправки. Попробуйте позже.";
