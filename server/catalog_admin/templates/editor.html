@@ -10,50 +10,112 @@
 {% endfor %}
 {% endfor %}
 {% endmacro %}
+{% macro icon(kind) %}
+<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+{% if kind == "edit" %}<path d="m4 16-1 5 5-1L20 8l-4-4L4 16Zm10-10 4 4"/>
+{% elif kind == "up" %}<path d="M12 19V5m-6 6 6-6 6 6"/>
+{% elif kind == "down" %}<path d="M12 5v14m-6-6 6 6 6-6"/>
+{% else %}<path d="M12 5v14M5 12h14"/>{% endif %}
+</svg>
+{% endmacro %}
+{% macro pencil(label, target) %}
+<button type="button" class="icon-button" data-edit="{{ target }}" aria-controls="{{ target }}" aria-expanded="false" aria-label="{{ label }}" data-tip="{{ label }}">{{ icon("edit") }}</button>
+{% endmacro %}
 {% macro reorder(action, index, length, section="", group="", card="", source="") %}
 {% if length > 1 %}
 <form action="/admin/change" method="post" class="actions">
 {{ fields() }}<input type="hidden" name="action" value="{{ action }}">
 <input type="hidden" name="section" value="{{ section }}"><input type="hidden" name="group" value="{{ group }}">
 <input type="hidden" name="card" value="{{ card }}"><input type="hidden" name="source" value="{{ source }}">
-{% if index > 0 %}<button name="direction" value="up">Выше</button>{% endif %}
-{% if index + 1 < length %}<button name="direction" value="down">Ниже</button>{% endif %}
+<button class="icon-button" name="direction" value="up" aria-label="Поднять вверх" data-tip="Поднять вверх" {% if index == 0 %}disabled{% endif %}>{{ icon("up") }}</button>
+<button class="icon-button" name="direction" value="down" aria-label="Спустить вниз" data-tip="Спустить вниз" {% if index + 1 == length %}disabled{% endif %}>{{ icon("down") }}</button>
 </form>
 {% endif %}
 {% endmacro %}
+{% macro thumbnail(card) %}
+{% if card.image %}<span class="catalog-thumb"><img src="{{ '/admin/photo/' + card.image[7:] if card.image.startswith('upload:') else '/' + card.image }}" alt="" width="64" height="56" loading="lazy"></span>{% endif %}
+{% endmacro %}
 {% macro card_form(parent, card=none) %}
-<form action="/admin/change" method="post" enctype="multipart/form-data">
+<form action="/admin/change" method="post" enctype="multipart/form-data" {% if card %}id="edit-card-{{ card.id }}" hidden{% endif %}>
 {{ fields() }}<input type="hidden" name="source" value="{{ parent.id }}">
 {% if card %}<input type="hidden" name="card" value="{{ card.id }}">{% endif %}
-<label>Название <input name="title" maxlength="160" required value="{{ card.title if card else '' }}"></label>
-<label>Краткое описание <textarea name="description" rows="2" maxlength="4000">{{ card.description if card else '' }}</textarea></label>
-<label>Характеристики <textarea name="specs" rows="3" maxlength="4000">{{ card.specs if card else '' }}</textarea></label>
-{% if card and card.image %}
-<img class="photo" src="{{ '/admin/photo/' + card.image[7:] if card.image.startswith('upload:') else '/' + card.image }}" alt="{{ card.title }}">
-{% endif %}
+<div class="catalog-row">
+ <div class="catalog-item">
+  {% if card %}{{ thumbnail(card) }}{% endif %}
+  <div>{% if card %}<small class="card-id">#{{ card.id }}{% if card.hidden %} · скрыта{% endif %}</small>{% endif %}
+   <input class="card-title-input" aria-label="Название" name="title" placeholder="Название" maxlength="160" required value="{{ card.title if card else '' }}">
+  </div>
+ </div>
+ <textarea aria-label="Краткое описание" name="description" placeholder="Краткое описание" rows="3" maxlength="4000">{{ card.description if card else '' }}</textarea>
+ <textarea aria-label="Характеристики" name="specs" placeholder="Характеристики" rows="3" maxlength="4000">{{ card.specs if card else '' }}</textarea>
+</div>
+<details class="card-settings"><summary>Фото, размещение и видимость</summary>
 <label>Фото <input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
 <label>Место в каталоге <select name="destination">{{ destinations(parent.id) }}</select></label>
 <label><input type="checkbox" name="hidden" {% if card and card.hidden %}checked{% endif %}>Скрыть карточку</label>
-<button name="action" value="save_card">{{ 'Сохранить карточку' if card else 'Добавить карточку' }}</button>
+</details>
+<div class="actions">
+<button name="action" value="save_card" class="primary">{{ 'Сохранить' if card else 'Добавить карточку' }}</button>
+{% if card %}<button type="button" data-cancel>Отмена</button>{% endif %}
+</div>
 </form>
 {% endmacro %}
 {% macro cards(parent) %}
 {% for card in parent.cards %}
-<details>
-<summary>{{ card.title }} <small>#{{ card.id }}{% if card.hidden %} · скрыта{% endif %}</small></summary>
+<div class="admin-card">
+<article class="catalog-row" id="view-card-{{ card.id }}">
+ <div class="catalog-item">{{ thumbnail(card) }}<div><small class="card-id">#{{ card.id }}{% if card.hidden %} · скрыта{% endif %}</small><h4>{{ card.title }}</h4></div></div>
+ <div>{% if card.description %}<p>{{ card.description }}</p>{% endif %}</div>
+ <div>{% if card.description or card.specs %}<button type="button" class="catalog-details-trigger" data-specs>Полные характеристики</button><template>{{ card.specs or card.description }}</template>{% endif %}</div>
+</article>
 {{ card_form(parent, card) }}
+<div class="actions card-tools">
+{{ pencil("Редактировать описание", "edit-card-" ~ card.id) }}
 {{ reorder("move_card", loop.index0, loop.length, card=card.id, source=parent.id) }}
 <button type="button" class="danger" data-dialog="delete-card-{{ card.id }}">Удалить карточку</button>
+</div>
 <dialog id="delete-card-{{ card.id }}">
 <p>Удалить карточку «{{ card.title }}» из черновика?</p>
 <form action="/admin/change" method="post" class="actions">
 {{ fields() }}<input type="hidden" name="source" value="{{ parent.id }}"><input type="hidden" name="card" value="{{ card.id }}">
 <button name="action" value="delete_card" class="danger">Удалить</button><button type="button" data-close>Отмена</button>
 </form></dialog>
-</details>
+</div>
 {% endfor %}
-<details><summary>Добавить карточку</summary>{{ card_form(parent) }}</details>
+<details class="add-item"><summary>{{ icon("plus") }} Добавить карточку</summary>{{ card_form(parent) }}</details>
 {% endmacro %}
+{% block head %}
+<link rel="stylesheet" href="/catalog-rows.css">
+<style>
+body{background:#fafbfc;font:16px/1.5 Arial,sans-serif}
+main{max-width:1200px;padding-inline:clamp(18px,5vw,72px)}
+.primary{background:#f16a00;border-color:#f16a00;font-weight:650}
+.editor-section,.editor-group{border:0;padding:0;margin:28px 0;background:transparent}
+details .editor-group{background:transparent}
+.editor-section>summary{font-size:clamp(34px,5vw,62px);line-height:1.1;letter-spacing:-.05em;border-bottom:3px solid #ed750a;padding-bottom:12px}
+.editor-group>summary{font-size:22px}
+.section-tools,.group-tools,.card-tools{margin:8px 0 12px}
+.card-tools{justify-content:flex-end}
+.card-tools form,.section-tools form,.group-tools form{margin:0}
+.admin-card>form{margin:0}
+.card-id{display:block;color:#546984;font-size:12px;font-weight:650}
+.catalog-item>div{min-width:0;width:100%}
+.catalog-row[hidden]{display:none}
+.catalog-row textarea{resize:vertical;min-height:84px;align-self:start}
+.catalog-row .card-title-input{font-size:19px;font-weight:bold}
+.admin-card form .catalog-row{background:#f0f6ff;outline:1px solid #b1c9e6;outline-offset:4px;border-radius:4px}
+.card-settings{padding:9px 12px;margin:12px 0}
+.icon-button{position:relative;display:grid;place-items:center;width:34px;height:34px;padding:0;border-color:#d4dfeb;color:#164c87}
+.icon-button:hover,.icon-button[aria-expanded=true]{background:#edf4fe}
+.icon-button:disabled{opacity:.4;cursor:default}
+.icon-button:not(:disabled):is(:hover,:focus-visible)::after{content:attr(data-tip);position:absolute;z-index:2;right:0;bottom:calc(100% + 6px);white-space:nowrap;background:#082752;color:#fff;padding:6px 9px;border-radius:5px;font:13px Arial,sans-serif;pointer-events:none}
+.icon-button svg,.add-item svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.add-item{border-style:dashed;padding:10px 12px}
+.add-item>summary{display:flex;align-items:center;gap:6px;color:#164c87}
+.catalog-details-trigger{background:none;border:0;padding:0;border-radius:0}
+#admin-specs p{white-space:pre-line;overflow-wrap:anywhere}
+</style>
+{% endblock %}
 {% block content %}
 <header><h1>Управление каталогом</h1><form action="/admin/logout" method="post">{{ fields() }}<button>Выйти</button></form></header>
 <p>{{ email }}</p>
@@ -69,17 +131,21 @@
 </form>
 </div>
 {% for section in catalog.sections %}
-<details open>
+<details class="editor-section" open>
 <summary>{{ section.title }}{% if section.hidden %} <small>· скрыт</small>{% endif %}</summary>
-<form action="/admin/change" method="post">
+{% set count = section.cards | length + (section.groups | map(attribute='cards') | map('length') | sum) %}
+<div class="actions section-tools">
+{{ pencil("Редактировать раздел", "edit-" ~ section.id) }}
+{{ reorder("move_section", loop.index0, loop.length, section=section.id) }}
+<button type="button" class="danger" data-dialog="delete-{{ section.id }}">Удалить раздел</button>
+</div>
+<form action="/admin/change" method="post" id="edit-{{ section.id }}" hidden>
 {{ fields() }}<input type="hidden" name="section" value="{{ section.id }}">
 <label>Название раздела <input name="title" value="{{ section.title }}" maxlength="160" required></label>
 <label><input type="checkbox" name="hidden" {% if section.hidden %}checked{% endif %}>Скрыть раздел</label>
 <button name="action" value="edit_section">Сохранить раздел</button>
+<button type="button" data-cancel>Отмена</button>
 </form>
-{{ reorder("move_section", loop.index0, loop.length, section=section.id) }}
-{% set count = section.cards | length + (section.groups | map(attribute='cards') | map('length') | sum) %}
-<button type="button" class="danger" data-dialog="delete-{{ section.id }}">Удалить раздел</button>
 <dialog id="delete-{{ section.id }}">
 <h2>Удалить раздел «{{ section.title }}»?</h2>
 <form action="/admin/change" method="post">
@@ -96,15 +162,19 @@
 </div></form></dialog>
 {{ cards(section) }}
 {% for group in section.groups %}
-<details>
+<details class="editor-group" open>
 <summary>{{ group.title }}</summary>
-<form action="/admin/change" method="post">
+<div class="actions group-tools">
+{{ pencil("Редактировать подраздел", "edit-" ~ group.id) }}
+{{ reorder("move_group", loop.index0, loop.length, section=section.id, group=group.id) }}
+<button type="button" class="danger" data-dialog="delete-{{ group.id }}">Удалить подраздел</button>
+</div>
+<form action="/admin/change" method="post" id="edit-{{ group.id }}" hidden>
 {{ fields() }}<input type="hidden" name="section" value="{{ section.id }}"><input type="hidden" name="group" value="{{ group.id }}">
 <label>Название подраздела <input name="title" value="{{ group.title }}" maxlength="160" required></label>
 <button name="action" value="edit_group">Сохранить подраздел</button>
+<button type="button" data-cancel>Отмена</button>
 </form>
-{{ reorder("move_group", loop.index0, loop.length, section=section.id, group=group.id) }}
-<button type="button" class="danger" data-dialog="delete-{{ group.id }}">Удалить подраздел</button>
 <dialog id="delete-{{ group.id }}">
 <p>Карточки ({{ group.cards | length }}) перейдут в раздел «{{ section.title }}».</p>
 <form action="/admin/change" method="post" class="actions">
@@ -114,19 +184,44 @@
 {{ cards(group) }}
 </details>
 {% endfor %}
-<details><summary>Добавить подраздел</summary>
+<details class="add-item"><summary>{{ icon("plus") }} Добавить подраздел</summary>
 <form action="/admin/change" method="post">{{ fields() }}<input type="hidden" name="section" value="{{ section.id }}">
 <label>Название подраздела <input name="title" maxlength="160" required></label>
 <button name="action" value="add_group">Добавить подраздел</button></form>
 </details>
 </details>
 {% endfor %}
-<div class="panel"><h2>Новый раздел</h2>
+<details class="add-item"><summary>{{ icon("plus") }} Добавить раздел</summary>
 <form action="/admin/change" method="post">{{ fields() }}
 <label>Название раздела <input name="title" maxlength="160" required></label>
 <button name="action" value="add_section">Добавить раздел</button>
-</form></div>
+</form></details>
+<dialog id="admin-specs"><h2></h2><p></p><button type="button" data-close>Закрыть</button></dialog>
 <script>
+for (const button of document.querySelectorAll("[data-edit]")) {
+  const form=document.getElementById(button.dataset.edit);
+  const row=form.closest(".admin-card")?.querySelector("article");
+  function setEditing(active) {
+    form.hidden=!active;
+    button.setAttribute("aria-expanded", String(active));
+    if (row?.matches(".catalog-row")) row.hidden=active;
+    if (active) form.elements.title.focus();
+    else {
+      form.reset();
+      button.focus();
+    }
+  }
+  button.addEventListener("click", () => setEditing(form.hidden));
+  form.querySelector("[data-cancel]")?.addEventListener("click", () => setEditing(false));
+}
+const specs=document.querySelector("#admin-specs");
+for (const button of document.querySelectorAll("[data-specs]")) {
+  button.addEventListener("click", () => {
+    specs.querySelector("h2").textContent=button.closest("article").querySelector("h4").textContent;
+    specs.querySelector("p").textContent=button.nextElementSibling.content.textContent;
+    specs.showModal();
+  });
+}
 for (const button of document.querySelectorAll("[data-dialog]")) {
   button.addEventListener("click", () => document.getElementById(button.dataset.dialog).showModal());
 }

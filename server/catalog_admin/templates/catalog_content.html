@@ -7,7 +7,7 @@
 </nav>
 {% macro cards(items) %}
 {% for card in items if not card.hidden %}
-<article>
+<article class="catalog-row">
   <div class="catalog-item">
     {% if card.image %}<span class="catalog-thumb"><img src="{{ photo_url(card) }}" alt="{{ card.title }}" width="64" height="56" loading="lazy"></span>{% endif %}
     <h4>{{ card.title }}</h4>
