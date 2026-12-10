@@ -3,6 +3,21 @@ import "./price.js";
 
 initHeader();
 
+const details = document.querySelector("#catalog-details");
+const detailsTitle = document.querySelector("#catalog-details-title");
+const detailsDescription = document.querySelector("#catalog-details-description");
+
+document.querySelector("main").addEventListener("click", event => {
+  const button = event.target.closest("[data-catalog-details]");
+  if (!button) return;
+
+  const product = button.closest("article");
+  const specs = product.querySelector("template[data-specs]")?.content.textContent;
+  detailsTitle.textContent = product.querySelector("h4").textContent;
+  detailsDescription.textContent = specs || product.querySelector("p")?.textContent || "";
+  details.showModal();
+});
+
 const catalogNav = document.querySelector(".catalog-nav");
 const sections = Array.from(document.querySelectorAll("main > section[aria-labelledby]"), section => {
   const heading = document.getElementById(section.getAttribute("aria-labelledby"));

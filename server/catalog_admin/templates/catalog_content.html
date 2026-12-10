@@ -12,9 +12,14 @@
     {% if card.image %}<span class="catalog-thumb"><img src="{{ photo_url(card) }}" alt="{{ card.title }}" width="64" height="56" loading="lazy"></span>{% endif %}
     <h4>{{ card.title }}</h4>
   </div>
-  <div>{% if card.description %}<p>{{ card.description }}</p>{% endif %}
-  {% if card.specs %}<p class="catalog-specs">{{ card.specs }}</p>{% endif %}</div>
-  {% if card.offer %}<div><a href="/water.html#product">Запросить предложение →</a></div>{% endif %}
+  <div>{% if card.description %}<p>{{ card.description }}</p>{% endif %}</div>
+  <div>
+    {% if card.description or card.specs %}
+    <button type="button" class="catalog-details-trigger" data-catalog-details aria-haspopup="dialog">Полные характеристики</button>
+    {% if card.specs %}<template data-specs>{{ card.specs }}</template>{% endif %}
+    {% endif %}
+    {% if card.offer %}<a href="/water.html#product">Запросить предложение →</a>{% endif %}
+  </div>
 </article>
 {% endfor %}
 {% endmacro %}
