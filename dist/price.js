@@ -84,6 +84,7 @@ priceForm.addEventListener("submit", async event => {
   const fields = new FormData(priceForm);
   sending = true;
   submit.disabled = true;
+  submit.hidden = true;
   priceStatus.textContent = "Отправляем прайс…";
   flight.start();
   try {
@@ -111,5 +112,6 @@ priceForm.addEventListener("submit", async event => {
   } finally {
     sending = false;
     submit.disabled = false;
+    submit.hidden = false;
   }
 });
